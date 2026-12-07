@@ -1,60 +1,50 @@
 # PawCare: Animal Rescue, Shelter Management, and Adoption System
 
+**CS 2010: Object Oriented Programming — Group 5 (Department of Biotechnology, Shaggar Institute of Technology)**
+
 ## About the Project
-Animal rescue organizations play an important role in protecting abandoned, stray, and neglected animals. However, managing rescued animals, maintaining medical records, coordinating volunteers, and processing adoption applications can become challenging when information is handled manually or through disconnected records. These challenges can result in disorganized information, delays in adoption procedures, and difficulties monitoring the health and welfare of rescued animals.
+Animal rescue organizations play a vital role in protecting abandoned, stray, and neglected animals. However, managing rescued animals, maintaining medical records, coordinating volunteers, and processing adoption applications becomes error-prone when handled through manual logs or disconnected spreadsheets.
 
-To address these challenges, our group proposes developing **PawCare**, an Animal Rescue, Shelter Management, and Adoption System. The system provides a centralized platform for animal shelters to manage rescued animals, maintain medical records, organize adoption procedures, and coordinate shelter activities. The application is developed using Java and applies object-oriented programming (OOP) principles to create a structured, maintainable, and functional system.
+**PawCare** is a Java desktop application designed to centralize shelter operations from initial rescue through medical care and final adoption. The project applies core object-oriented programming (OOP) principles alongside Java collections (`HashMap` and `ArrayList`), SQLite persistence, and a Java Swing graphical interface.
 
-## Objectives
-The main objective is to develop a Java-based application that simplifies the management of animal rescue and adoption activities. Specifically, the application will:
-- Register and manage rescued animals.
-- Maintain medical records and monitor animal health.
-- Simplify adoption applications, reviews, and approvals.
-- Manage adopter and volunteer information.
-- Monitor shelter capacity and available resources.
-- Generate reports about rescue and adoption activities.
-- Apply encapsulation, inheritance, polymorphism, and abstraction.
+---
 
-## Proposed System
-The PawCare system is structured around key workflows that streamline animal shelter management from initial rescue to adoption. Staff can register rescued animals with unique IDs, log medical treatments, and track health histories. The platform facilitates adopter registration, preference matching, and application processing, updating animal availability upon approval. 
+## Current Project Status
 
-Additionally, PawCare organizes volunteer schedules and tasks, monitors shelter capacity and inventory levels with low-stock alerts, and compiles operational metrics into comprehensive reporting dashboards.
+### Implemented
+- **Core OOP Domain Hierarchy (`pawcare.model`):**
+  - Abstract `Animal` base class encapsulating shared attributes and medical history (`ArrayList<MedicalRecord>`), extended by `Dog` and `Cat` with overridden species behaviors.
+  - `Adoptable` interface defining adoption availability checks, updates, and status display.
+  - `MedicalRecord` with constructor validation and chronological history retrieval (`getLatestMedicalRecord()`).
+  - `Adopter` and `AdoptionApplication` (`PENDING`, `APPROVED`, `REJECTED`) with double-adoption prevention tied to `Adoptable`.
+- **Registry & Collections (`pawcare.manager`):**
+  - `AnimalRegistry` combining `HashMap<Integer, Animal>` for $O(1)$ ID lookup with `ArrayList<Animal>` for ordered listings, case-insensitive name search, and availability counts.
+- **Database Foundation (`pawcare.db`):**
+  - `DatabaseManager` configured with `sqlite-jdbc` (`data/pawcare.db`), foreign key enforcement, and automatic table creation (`animals`, `medical_records`, `adopters`, `adoption_applications`, `volunteers`, `shelter_tasks`, `resources`).
+- **Console Verification:**
+  - `Main` and `PawCareDemo` demonstrating polymorphic animal behavior, registry queries, medical record tracking, and adoption approval workflows.
 
-## Key Functionalities
+### In Progress (Next Sprint)
+- **Persistence Integration:** Connecting managers to `DatabaseManager` CRUD operations so records persist across sessions.
+- **Remaining Domain Modules:** `Volunteer` / `ShelterTask` (`VolunteerManager`), shelter capacity & low-stock alerts (`InventoryManager`), adopter preference matching (`AdoptionManager`), and summary metrics (`ReportGenerator`).
+- **Desktop GUI (`pawcare.ui`):** Java Swing tabbed interface (`PawCareGUI`) replacing console-only interaction.
 
-* **Animal Registration and Management**
-  Registers rescued animals with an identification number, name, species, breed, age, gender, rescue location, and health status. Users can update, search, and manage animal records.
-* **Medical Records Management**
-  Stores vaccinations, diagnoses, treatments, and medical appointments for each animal.
-* **Adoption Management**
-  Registers applications, supports reviewing and approving or rejecting them, tracks statuses, and updates animal availability after adoption.
-* **Adopter Management**
-  Maintains adopter contact details and preferences and suggests animals based on suitable characteristics.
-* **Volunteer Management**
-  Registers volunteers, stores their skills and availability, and assigns shelter tasks.
-* **Shelter and Resource Management**
-  Monitors shelter capacity, available spaces, food, and medical supplies, including low-stock alerts.
-* **Reports and Dashboard**
-  Summarizes rescued animals, available animals, completed adoptions, pending applications, and shelter occupancy.
+---
 
-## Object-Oriented Programming (OOP) Concepts
-The project demonstrates the use of fundamental OOP principles:
-- **Encapsulation:** Private attributes and controlled access through constructors, getters, and setters protect information stored in classes.
-- **Inheritance:** An abstract `Animal` class can be extended by specific animal types such as `Dog` and `Cat`.
-- **Polymorphism:** Overridden methods allow different animal types to provide their own implementations.
-- **Abstraction:** Abstract classes and interfaces define common structures and behaviors.
-- **Association and Composition:** Animals are connected to medical records, adopters are connected to applications, and volunteers are connected to assigned tasks.
+## Project Structure
 
-## Tools and Technologies
-
-| Technology | Purpose |
-| :--- | :--- |
-| **Java** | Main programming language |
-| **IntelliJ IDEA / Eclipse** | Development environment |
-| **Java Swing** | Graphical user interface (GUI) |
-| **ArrayList and HashMap** | Managing application records (Data Structures) |
-| **File Handling** | Saving and retrieving information |
-| **Git and GitHub** | Version control and team collaboration |
-
-## Expected Outcome
-At the end of the project, we expect to develop a functional animal rescue and adoption management application that simplifies shelter activities. The system will provide an organized way to manage rescued animals, track medical histories, process adoption applications, coordinate volunteers, and monitor shelter resources. The project will also provide practical experience in Java programming, OOP design, GUI development, data structures, file handling, and collaborative software development.
+```text
+PawCare/
+├── .vscode/
+│   └── settings.json          # Configures src/ source path and lib/*.jar classpath
+├── lib/
+│   └── sqlite-jdbc-3.54.1.0.jar
+├── data/                      # Local SQLite database (pawcare.db, ignored by Git)
+└── src/
+    └── pawcare/
+        ├── Main.java
+        ├── PawCareDemo.java
+        ├── model/             # Animal, Dog, Cat, Adoptable, MedicalRecord, Adopter, AdoptionApplication, ...
+        ├── manager/           # AnimalRegistry, AdoptionManager, VolunteerManager, InventoryManager, ReportGenerator
+        ├── db/                # DatabaseManager (SQLite connection & schema initialization)
+        └── ui/                # Java Swing panels and main window (in progress)
