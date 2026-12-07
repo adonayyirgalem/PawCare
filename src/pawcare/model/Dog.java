@@ -1,3 +1,4 @@
+package pawcare.model;
 public class Dog extends Animal implements Adoptable{
     private boolean trained;
     private boolean availableForAdoption;

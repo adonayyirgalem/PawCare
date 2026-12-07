@@ -1,6 +1,12 @@
+package pawcare;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+
+import pawcare.model.*;
+import pawcare.manager.*;
+
+import pawcare.model.MedicalRecord;
 
 public class PawCareDemo {
     public static void main(String[] args) {

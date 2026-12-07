@@ -1,3 +1,7 @@
+package pawcare.manager;
+
+import pawcare.model.*;
+import pawcare.manager.*;
 
 import java.util.ArrayList;
 import java.util.HashMap;

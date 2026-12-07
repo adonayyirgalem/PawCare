@@ -1,3 +1,4 @@
+package pawcare.model;
 import java.time.LocalDate;
 
 public class AdoptionApplication {

@@ -1,3 +1,4 @@
+package pawcare.model;
 
 public class Adopter {
     private String adopterId;

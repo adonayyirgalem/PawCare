@@ -1,3 +1,8 @@
+package pawcare;
+import pawcare.model.*;
+import pawcare.manager.*;
+
+
 public class Main {
 
     public static void main(String[] args) {

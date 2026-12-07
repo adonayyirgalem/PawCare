@@ -1,3 +1,4 @@
+package pawcare.model;
 public class Cat extends Animal implements Adoptable{
     private boolean indoor;
     private boolean availableForAdoption;
