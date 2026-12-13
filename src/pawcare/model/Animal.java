@@ -1,4 +1,6 @@
+
 package pawcare.model;
+
 import java.util.ArrayList;
 
 public abstract class Animal {
@@ -7,14 +9,19 @@ public abstract class Animal {
     private int age;
     private String breed;
     private String healthStatus;
+    private String gender;
+    private String rescueLocation;
     private ArrayList<MedicalRecord> medicalRecords;
 
-    public Animal(int id, String name, int age, String breed, String healthStatus) {
+    public Animal(int id, String name, int age, String breed,
+                  String healthStatus, String gender, String rescueLocation) {
         this.id = id;
         this.name = name;
         this.age = age;
         this.breed = breed;
         this.healthStatus = healthStatus;
+        this.gender = gender;
+        this.rescueLocation = rescueLocation;
         this.medicalRecords = new ArrayList<>();
     }
 
@@ -40,6 +47,22 @@ public abstract class Animal {
 
     public void setHealthStatus(String healthStatus) {
         this.healthStatus = healthStatus;
+    }
+
+    public String getGender() {
+        return gender;
+    }
+
+    public void setGender(String gender) {
+        this.gender = gender;
+    }
+
+    public String getRescueLocation() {
+        return rescueLocation;
+    }
+
+    public void setRescueLocation(String rescueLocation) {
+        this.rescueLocation = rescueLocation;
     }
 
     public void addMedicalRecord(MedicalRecord record) {
@@ -73,9 +96,11 @@ public abstract class Animal {
         }
     }
 
-    public void displayInfo() {
-        System.out.println("ID: " + id + " | Name: " + name + " | Age: " + age +
-                           " | Breed: " + breed + " | Health: " + healthStatus);
+    public String displayInfo() {
+        return "ID: " + id + " | Name: " + name
+                + " | Age: " + age + " | Gender: " + gender
+                + " | Breed: " + breed + " | Health: " + healthStatus
+                + " | Rescue Location: " + rescueLocation;
     }
 
     public abstract void makeSound();

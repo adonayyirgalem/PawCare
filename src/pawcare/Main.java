@@ -1,7 +1,7 @@
-package pawcare;
-import pawcare.model.*;
-import pawcare.manager.*;
 
+package pawcare;
+
+import pawcare.model.*;
 
 public class Main {
 
@@ -9,22 +9,22 @@ public class Main {
 
         Animal dog = new Dog(
             1, "Buddy", 3, "German Shepherd",
-            "Healthy", true, true
+            "Healthy", "Male", "Addis Ababa", true, true
         );
 
         Animal cat = new Cat(
             2, "Whiskers", 2, "Persian",
-            "Healthy", true, false
+            "Healthy", "Female", "Debre Birhan", true, false
         );
 
-        // Polymorphism
         Animal[] animals = {dog, cat};
 
         for (Animal animal : animals) {
 
             System.out.println("\n----------------");
 
-            animal.displayInfo();
+            System.out.println(animal.displayInfo());
+
             animal.makeSound();
             animal.eat();
 

@@ -1,4 +1,5 @@
 package pawcare;
+
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -6,22 +7,24 @@ import java.util.List;
 import pawcare.model.*;
 import pawcare.manager.*;
 
-import pawcare.model.MedicalRecord;
-
 public class PawCareDemo {
     public static void main(String[] args) {
         AnimalRegistry registry = new AnimalRegistry();
         List<AdoptionApplication> applications = new ArrayList<>();
 
         // 1. Register animals
-        Dog rex = new Dog(101, "Rex", 3, "German Shepherd", "Healthy", true, true);
-        Cat mimi = new Cat(102, "Mimi", 2, "Persian", "Healthy", true, true);
+        Dog rex = new Dog(101, "Rex", 3, "German Shepherd", "Healthy",
+                "Male", "Addis Ababa", true, true);
+
+        Cat mimi = new Cat(102, "Mimi", 2, "Persian", "Healthy",
+                "Female", "Adama", true, true);
+
         registry.registerAnimal(rex);
         registry.registerAnimal(mimi);
 
         System.out.println("--- Registered Animals ---");
         for (Animal animal : registry.getAllAnimals()) {
-            animal.displayInfo();
+            System.out.println(animal.displayInfo());
             animal.makeSound();
             animal.eat();
             if (animal instanceof Adoptable) {
@@ -33,21 +36,18 @@ public class PawCareDemo {
         // 2. Test Registry search & availability count
         System.out.println("--- Search by Name ('rex') ---");
         for (Animal found : registry.findByName("rex")) {
-            found.displayInfo();
+            System.out.println(found.displayInfo());
         }
         System.out.println("Available animals before adoption: " + registry.countByAvailability(true));
 
         // 3. Add medical records & check latest record
         System.out.println("\n--- Medical Records ---");
         rex.addMedicalRecord(new MedicalRecord(
-                "Rabies", "Routine checkup", "Vaccinated", LocalDate.now().minusDays(10)
-        ));
+                "Rabies", "Routine checkup", "Vaccinated", LocalDate.now().minusDays(10)));
         rex.addMedicalRecord(new MedicalRecord(
-                "Deworming", "Follow-up", "Oral tablet", LocalDate.now()
-        ));
+                "Deworming", "Follow-up", "Oral tablet", LocalDate.now()));
         mimi.addMedicalRecord(new MedicalRecord(
-                "FVRCP", "Mild ear irritation", "Ear drops", LocalDate.now()
-        ));
+                "FVRCP", "Mild ear irritation", "Ear drops", LocalDate.now()));
 
         System.out.println("\nLatest Medical Record for Rex:");
         System.out.println(rex.getLatestMedicalRecord());
