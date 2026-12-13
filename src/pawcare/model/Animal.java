@@ -1,4 +1,3 @@
-
 package pawcare.model;
 
 import java.util.ArrayList;
@@ -70,7 +69,6 @@ public abstract class Animal {
             throw new IllegalArgumentException("Medical record cannot be null.");
         }
         medicalRecords.add(record);
-        System.out.println("Medical record added successfully!");
     }
 
     public ArrayList<MedicalRecord> getMedicalRecords() {
@@ -84,16 +82,20 @@ public abstract class Animal {
         return medicalRecords.get(medicalRecords.size() - 1);
     }
 
-    public void viewMedicalHistory() {
-        System.out.println("Medical History of " + name + " (ID: " + id + ")");
+    public String viewMedicalHistory() {
+        StringBuilder history = new StringBuilder();
+        history.append("Medical History of ").append(name)
+               .append(" (ID: ").append(id).append(")\n");
+
         if (medicalRecords.isEmpty()) {
-            System.out.println("No medical records available.");
+            history.append("No medical records available.");
         } else {
             for (MedicalRecord record : medicalRecords) {
-                System.out.println("--------------------");
-                System.out.println(record);
+                history.append("--------------------\n")
+                       .append(record.toString()).append("\n");
             }
         }
+        return history.toString();
     }
 
     public String displayInfo() {
