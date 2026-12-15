@@ -1,38 +1,39 @@
-
 package pawcare;
 
-import pawcare.model.*;
+import pawcare.db.DatabaseManager;
+import pawcare.manager.*;
+import pawcare.ui.PawCareGUI;
+
+import javax.swing.SwingUtilities;
 
 public class Main {
-
     public static void main(String[] args) {
+        // 1. Initialize SQLite tables
+        DatabaseManager.initializeDatabase();
 
-        Animal dog = new Dog(
-            1, "Buddy", 3, "German Shepherd",
-            "Healthy", "Male", "Addis Ababa", true, true
+        // 2. Create and load managers from SQLite
+        AnimalRegistry animalRegistry = new AnimalRegistry();
+        animalRegistry.loadFromDatabase();
+
+        AdoptionManager adoptionManager = new AdoptionManager(animalRegistry);
+        adoptionManager.loadFromDatabase();
+
+        VolunteerManager volunteerManager = new VolunteerManager();
+        volunteerManager.loadFromDatabase();
+
+        InventoryManager inventoryManager = new InventoryManager(50);
+        inventoryManager.loadFromDatabase();
+        inventoryManager.setCurrentOccupancy(animalRegistry.countByAvailability(true));
+
+        ReportGenerator reportGenerator = new ReportGenerator(
+            animalRegistry, adoptionManager, inventoryManager
         );
 
-        Animal cat = new Cat(
-            2, "Whiskers", 2, "Persian",
-            "Healthy", "Female", "Debre Birhan", true, false
-        );
-
-        Animal[] animals = {dog, cat};
-
-        for (Animal animal : animals) {
-
-            System.out.println("\n----------------");
-
-            System.out.println(animal.displayInfo());
-
-            animal.makeSound();
-            animal.eat();
-
-            // Interface behavior
-            if (animal instanceof Adoptable) {
-                Adoptable adoptable = (Adoptable) animal;
-                adoptable.displayAdoptionStatus();
-            }
-        }
+        // 3. Launch Swing GUI
+        // Once Firaol updates PawCareGUI's constructor in Wave 2, switch to:
+        // SwingUtilities.invokeLater(() -> new PawCareGUI(
+        //     animalRegistry, adoptionManager, volunteerManager, inventoryManager, reportGenerator
+        // ));
+        SwingUtilities.invokeLater(PawCareGUI::new);
     }
 }

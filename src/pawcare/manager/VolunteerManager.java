@@ -1,5 +1,6 @@
 package pawcare.manager;
 
+import pawcare.db.DatabaseManager;
 import pawcare.model.ShelterTask;
 import pawcare.model.Volunteer;
 
@@ -10,6 +11,15 @@ public class VolunteerManager {
     private final HashMap<String, Volunteer> volunteers = new HashMap<>();
     private final ArrayList<ShelterTask> tasks = new ArrayList<>();
 
+    public void loadFromDatabase() {
+        volunteers.clear();
+        tasks.clear();
+        for (Volunteer v : DatabaseManager.loadAllVolunteers()) {
+            volunteers.put(v.getVolunteerId(), v);
+        }
+        tasks.addAll(DatabaseManager.loadAllTasks());
+    }
+
     public boolean registerVolunteer(Volunteer volunteer) {
         if (volunteer == null || volunteer.getVolunteerId() == null
                 || volunteer.getVolunteerId().isBlank()) {
@@ -19,6 +29,7 @@ public class VolunteerManager {
             return false;
         }
         volunteers.put(volunteer.getVolunteerId(), volunteer);
+        DatabaseManager.saveVolunteer(volunteer);
         return true;
     }
 
@@ -27,7 +38,11 @@ public class VolunteerManager {
     }
 
     public boolean removeVolunteer(String volunteerId) {
-        return volunteers.remove(volunteerId) != null;
+        boolean removed = volunteers.remove(volunteerId) != null;
+        if (removed) {
+            DatabaseManager.deleteVolunteer(volunteerId);
+        }
+        return removed;
     }
 
     public ArrayList<Volunteer> getAllVolunteers() {
@@ -43,6 +58,7 @@ public class VolunteerManager {
             return false;
         }
         tasks.add(task);
+        DatabaseManager.saveTask(task);
         return true;
     }
 
@@ -61,6 +77,7 @@ public class VolunteerManager {
             return false;
         }
         task.setVolunteerId(volunteerId);
+        DatabaseManager.saveTask(task);
         return true;
     }
 
@@ -70,6 +87,7 @@ public class VolunteerManager {
             return false;
         }
         task.markCompleted();
+        DatabaseManager.saveTask(task);
         return true;
     }
 

@@ -1,6 +1,9 @@
 package pawcare.manager;
 
-import pawcare.model.*;
+import pawcare.db.DatabaseManager;
+import pawcare.model.Adoptable;
+import pawcare.model.Animal;
+import pawcare.model.MedicalRecord;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -8,9 +11,17 @@ import java.util.List;
 import java.util.Map;
 
 public class AnimalRegistry {
-    // HashMap gives O(1) lookup by animal ID; ArrayList preserves registration order for display
     private final Map<Integer, Animal> animalById = new HashMap<>();
     private final List<Animal> animalList = new ArrayList<>();
+
+    public void loadFromDatabase() {
+        animalById.clear();
+        animalList.clear();
+        for (Animal animal : DatabaseManager.loadAllAnimals()) {
+            animalById.put(animal.getId(), animal);
+            animalList.add(animal);
+        }
+    }
 
     public boolean registerAnimal(Animal animal) {
         if (animal == null || animalById.containsKey(animal.getId())) {
@@ -18,6 +29,17 @@ public class AnimalRegistry {
         }
         animalById.put(animal.getId(), animal);
         animalList.add(animal);
+        DatabaseManager.saveAnimal(animal);
+        return true;
+    }
+
+    public boolean addMedicalRecord(int animalId, MedicalRecord record) {
+        Animal animal = animalById.get(animalId);
+        if (animal == null || record == null) {
+            return false;
+        }
+        animal.addMedicalRecord(record);
+        DatabaseManager.saveMedicalRecord(animalId, record);
         return true;
     }
 
@@ -29,40 +51,42 @@ public class AnimalRegistry {
         return new ArrayList<>(animalList);
     }
 
+    public Map<Integer, Animal> getAnimalMap() {
+        return new HashMap<>(animalById);
+    }
+
     public boolean removeById(int id) {
         Animal removed = animalById.remove(id);
         if (removed == null) {
             return false;
         }
-        return animalList.remove(removed);
+        boolean deleted = animalList.remove(removed);
+        if (deleted) {
+            DatabaseManager.deleteAnimal(id);
+        }
+        return deleted;
     }
 
     public List<Animal> findByName(String name) {
         List<Animal> matchingAnimals = new ArrayList<>();
-
         for (Animal animal : animalList) {
             if (animal.getName().equalsIgnoreCase(name)) {
                 matchingAnimals.add(animal);
             }
         }
-
         return matchingAnimals;
     }
 
     public int countByAvailability(boolean available) {
         int count = 0;
-
         for (Animal animal : animalList) {
             if (animal instanceof Adoptable) {
                 Adoptable adoptableAnimal = (Adoptable) animal;
-
                 if (adoptableAnimal.isAvailableForAdoption() == available) {
                     count++;
                 }
             }
         }
-
         return count;
     }
-    
 }
