@@ -1,4 +1,11 @@
+
 package pawcare.ui;
+
+import pawcare.manager.AnimalRegistry;
+import pawcare.manager.AdoptionManager;
+import pawcare.manager.VolunteerManager;
+import pawcare.manager.InventoryManager;
+import pawcare.manager.ReportGenerator;
 
 import javax.swing.*;
 import java.awt.*;
@@ -7,7 +14,30 @@ public class PawCareGUI extends JFrame {
 
     private JTabbedPane tabbedPane;
 
-    public PawCareGUI() {
+    // Shared managers used by the different GUI panels
+    private AnimalRegistry animalRegistry;
+    private AdoptionManager adoptionManager;
+    private VolunteerManager volunteerManager;
+    private InventoryManager inventoryManager;
+    private ReportGenerator reportGenerator;
+
+    // Dashboard panel
+    private DashboardPanel dashboardPanel;
+
+    // Constructor receives all five shared managers
+    public PawCareGUI(
+            AnimalRegistry animalRegistry,
+            AdoptionManager adoptionManager,
+            VolunteerManager volunteerManager,
+            InventoryManager inventoryManager,
+            ReportGenerator reportGenerator) {
+
+        this.animalRegistry = animalRegistry;
+        this.adoptionManager = adoptionManager;
+        this.volunteerManager = volunteerManager;
+        this.inventoryManager = inventoryManager;
+        this.reportGenerator = reportGenerator;
+
         setTitle("PawCare - Animal Shelter Management System");
         setSize(1000, 650);
         setLocationRelativeTo(null);
@@ -15,8 +45,12 @@ public class PawCareGUI extends JFrame {
 
         tabbedPane = new JTabbedPane();
 
-        // Add the 6 required starter tabs
-        tabbedPane.addTab("Dashboard", createDashboardPanel());
+        // Connect the actual DashboardPanel
+        dashboardPanel = new DashboardPanel(reportGenerator);
+
+        tabbedPane.addTab("Dashboard", dashboardPanel);
+
+        // Other tabs remain starter panels until teammates' panels are ready
         tabbedPane.addTab("Animals", createAnimalsPanel());
         tabbedPane.addTab("Medical", createMedicalPanel());
         tabbedPane.addTab("Adoptions", createAdoptionsPanel());
@@ -24,53 +58,69 @@ public class PawCareGUI extends JFrame {
         tabbedPane.addTab("Resources", createResourcesPanel());
 
         add(tabbedPane, BorderLayout.CENTER);
+
         setVisible(true);
     }
 
-    private JPanel createDashboardPanel() {
-        return createStarterPanel("Dashboard", "Shelter overview, occupancy, and low-stock alerts will appear here.");
-    }
-
     private JPanel createAnimalsPanel() {
-        return createStarterPanel("Animals", "Animal registry, intake, and search controls will appear here.");
+        return createStarterPanel("Animals",
+                "Animal registry, intake, and search controls will appear here.");
     }
 
     private JPanel createMedicalPanel() {
-        return createStarterPanel("Medical", "Medical history and treatment records will appear here.");
+        return createStarterPanel("Medical",
+                "Medical history and treatment records will appear here.");
     }
 
     private JPanel createAdoptionsPanel() {
-        return createStarterPanel("Adoptions", "Adopter profiles, matching, and applications will appear here.");
+        return createStarterPanel("Adoptions",
+                "Adopter profiles, matching, and applications will appear here.");
     }
 
     private JPanel createVolunteersPanel() {
-        return createStarterPanel("Volunteers", "Volunteer roster and scheduled shelter tasks will appear here.");
+        return createStarterPanel("Volunteers",
+                "Volunteer roster and scheduled shelter tasks will appear here.");
     }
 
     private JPanel createResourcesPanel() {
-        return createStarterPanel("Resources", "Inventory items and low-stock thresholds will appear here.");
+        return createStarterPanel("Resources",
+                "Inventory items and low-stock thresholds will appear here.");
     }
 
+    // Creates a temporary panel until the actual panel is connected
     private JPanel createStarterPanel(String title, String subtitle) {
+
         JPanel panel = new JPanel(new BorderLayout(10, 10));
-        panel.setBorder(BorderFactory.createEmptyBorder(24, 24, 24, 24));
+
+        panel.setBorder(
+                BorderFactory.createEmptyBorder(24, 24, 24, 24));
 
         JLabel titleLabel = new JLabel(title, SwingConstants.CENTER);
-        titleLabel.setFont(new Font("SansSerif", Font.BOLD, 24));
 
-        JLabel subtitleLabel = new JLabel(subtitle, SwingConstants.CENTER);
-        subtitleLabel.setFont(new Font("SansSerif", Font.PLAIN, 14));
+        titleLabel.setFont(
+                new Font("SansSerif", Font.BOLD, 24));
+
+        JLabel subtitleLabel =
+                new JLabel(subtitle, SwingConstants.CENTER);
+
+        subtitleLabel.setFont(
+                new Font("SansSerif", Font.PLAIN, 14));
+
         subtitleLabel.setForeground(Color.DARK_GRAY);
 
-        JPanel centerBox = new JPanel(new GridLayout(2, 1, 0, 8));
+        JPanel centerBox = new JPanel(
+                new GridLayout(2, 1, 0, 8));
+
         centerBox.add(titleLabel);
         centerBox.add(subtitleLabel);
 
         panel.add(centerBox, BorderLayout.CENTER);
+
         return panel;
     }
 
-    public static void main(String[] args) {
-        SwingUtilities.invokeLater(PawCareGUI::new);
+    // Refreshes the dashboard when requested
+    public void refreshDashboard() {
+        dashboardPanel.refreshData();
     }
 }

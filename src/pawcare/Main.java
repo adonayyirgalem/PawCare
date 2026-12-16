@@ -34,6 +34,14 @@ public class Main {
         // SwingUtilities.invokeLater(() -> new PawCareGUI(
         //     animalRegistry, adoptionManager, volunteerManager, inventoryManager, reportGenerator
         // ));
-        SwingUtilities.invokeLater(PawCareGUI::new);
+        SwingUtilities.invokeLater(() -> {
+    new PawCareGUI(
+        animalRegistry,
+        adoptionManager,
+        volunteerManager,
+        inventoryManager,
+        reportGenerator
+    );
+});
     }
 }
