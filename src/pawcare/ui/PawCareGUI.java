@@ -63,9 +63,9 @@ public class PawCareGUI extends JFrame {
     }
 
     private JPanel createAnimalsPanel() {
-        return createStarterPanel("Animals",
-                "Animal registry, intake, and search controls will appear here.");
+        return new AnimalPanel(animalRegistry);
     }
+
 
     private JPanel createMedicalPanel() {
         return createStarterPanel("Medical",
