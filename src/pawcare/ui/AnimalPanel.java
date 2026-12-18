@@ -1,6 +1,7 @@
 package pawcare.ui;
 
 import pawcare.manager.AnimalRegistry;
+import pawcare.manager.InventoryManager;
 import pawcare.model.Animal;
 import pawcare.model.Dog;
 import pawcare.model.Cat;
@@ -14,11 +15,16 @@ import java.util.List;
 public class AnimalPanel extends JPanel {
 
     private AnimalRegistry animalRegistry;
+    private InventoryManager inventoryManager;
     private JTable animalTable;
     private DefaultTableModel tableModel;
     private JTextField searchField;
 
     public AnimalPanel(AnimalRegistry animalRegistry) {
+        this(animalRegistry, null);
+    }
+
+    public AnimalPanel(AnimalRegistry animalRegistry, InventoryManager inventoryManager) {
 
         if (animalRegistry == null) {
             throw new IllegalArgumentException(
@@ -26,6 +32,7 @@ public class AnimalPanel extends JPanel {
         }
 
         this.animalRegistry = animalRegistry;
+        this.inventoryManager = inventoryManager;
 
         setLayout(new BorderLayout(10, 10));
         setBorder(BorderFactory.createEmptyBorder(15, 15, 15, 15));
@@ -294,9 +301,23 @@ public class AnimalPanel extends JPanel {
                         availableBox.isSelected());
             }
 
+            if (inventoryManager != null && availableBox.isSelected()
+                    && inventoryManager.isShelterFull()) {
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Shelter is at full capacity. Cannot register a new available animal.",
+                        "Shelter Full",
+                        JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+
             boolean registered = animalRegistry.registerAnimal(animal);
 
             if (registered) {
+                if (inventoryManager != null) {
+                    inventoryManager.setCurrentOccupancy(
+                            animalRegistry.countByAvailability(true));
+                }
                 refreshTable();
 
                 JOptionPane.showMessageDialog(
@@ -344,6 +365,10 @@ public class AnimalPanel extends JPanel {
             boolean deleted = animalRegistry.removeById(id);
 
             if (deleted) {
+                if (inventoryManager != null) {
+                    inventoryManager.setCurrentOccupancy(
+                            animalRegistry.countByAvailability(true));
+                }
                 refreshTable();
 
                 JOptionPane.showMessageDialog(

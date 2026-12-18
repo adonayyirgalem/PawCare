@@ -24,7 +24,9 @@ public class PawCareGUI extends JFrame {
     // GUI panels
     private DashboardPanel dashboardPanel;
     private AnimalPanel animalPanel;
+    private MedicalPanel medicalPanel;
     private AdoptionPanel adoptionPanel;
+    private VolunteerPanel volunteerPanel;
     private ResourcePanel resourcePanel;
 
     // Constructor receives all five shared managers
@@ -53,12 +55,13 @@ public class PawCareGUI extends JFrame {
 
         tabbedPane.addTab("Dashboard", dashboardPanel);
 
-        // Other tabs remain starter panels until teammates' panels are ready
         tabbedPane.addTab("Animals", createAnimalsPanel());
         tabbedPane.addTab("Medical", createMedicalPanel());
         tabbedPane.addTab("Adoptions", createAdoptionsPanel());
         tabbedPane.addTab("Volunteers", createVolunteersPanel());
         tabbedPane.addTab("Resources", createResourcesPanel());
+
+        tabbedPane.addChangeListener(e -> refreshAllPanels());
 
         add(tabbedPane, BorderLayout.CENTER);
 
@@ -66,14 +69,14 @@ public class PawCareGUI extends JFrame {
     }
 
     private JPanel createAnimalsPanel() {
-        animalPanel = new AnimalPanel(animalRegistry);
+        animalPanel = new AnimalPanel(animalRegistry, inventoryManager);
         return animalPanel;
 
     }
 
     private JPanel createMedicalPanel() {
-        return createStarterPanel("Medical",
-                "Medical history and treatment records will appear here.");
+        medicalPanel = new MedicalPanel(animalRegistry);
+        return medicalPanel;
     }
 
     private JPanel createAdoptionsPanel() {
@@ -82,8 +85,8 @@ public class PawCareGUI extends JFrame {
     }
 
     private JPanel createVolunteersPanel() {
-        return createStarterPanel("Volunteers",
-                "Volunteer roster and scheduled shelter tasks will appear here.");
+        volunteerPanel = new VolunteerPanel(volunteerManager);
+        return volunteerPanel;
     }
 
     private JPanel createResourcesPanel() {
@@ -91,46 +94,34 @@ public class PawCareGUI extends JFrame {
         return resourcePanel;
     }
 
-    // Creates a temporary panel until the actual panel is connected
-    private JPanel createStarterPanel(String title, String subtitle) {
-
-        JPanel panel = new JPanel(new BorderLayout(10, 10));
-
-        panel.setBorder(
-                BorderFactory.createEmptyBorder(24, 24, 24, 24));
-
-        JLabel titleLabel = new JLabel(title, SwingConstants.CENTER);
-
-        titleLabel.setFont(
-                new Font("SansSerif", Font.BOLD, 24));
-
-        JLabel subtitleLabel = new JLabel(subtitle, SwingConstants.CENTER);
-
-        subtitleLabel.setFont(
-                new Font("SansSerif", Font.PLAIN, 14));
-
-        subtitleLabel.setForeground(Color.DARK_GRAY);
-
-        JPanel centerBox = new JPanel(
-                new GridLayout(2, 1, 0, 8));
-
-        centerBox.add(titleLabel);
-        centerBox.add(subtitleLabel);
-
-        panel.add(centerBox, BorderLayout.CENTER);
-
-        return panel;
-    }
-
     // Refreshes the dashboard when requested
     public void refreshDashboard() {
-        dashboardPanel.refreshData();
+        if (dashboardPanel != null) {
+            dashboardPanel.refreshData();
+        }
     }
 
     public void refreshAllPanels() {
-        dashboardPanel.refreshData();
-        animalPanel.refreshData();
-        adoptionPanel.refreshData();
-        resourcePanel.refreshData();
+        if (inventoryManager != null && animalRegistry != null) {
+            inventoryManager.setCurrentOccupancy(animalRegistry.countByAvailability(true));
+        }
+        if (dashboardPanel != null) {
+            dashboardPanel.refreshData();
+        }
+        if (animalPanel != null) {
+            animalPanel.refreshData();
+        }
+        if (medicalPanel != null) {
+            medicalPanel.refreshData();
+        }
+        if (adoptionPanel != null) {
+            adoptionPanel.refreshData();
+        }
+        if (volunteerPanel != null) {
+            volunteerPanel.refreshData();
+        }
+        if (resourcePanel != null) {
+            resourcePanel.refreshData();
+        }
     }
 }

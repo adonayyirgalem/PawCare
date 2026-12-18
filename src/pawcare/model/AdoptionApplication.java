@@ -23,6 +23,27 @@ public class AdoptionApplication {
         this.status = Status.PENDING;
     }
 
+    public AdoptionApplication(String applicationId,
+                               Adopter adopter,
+                               Animal animal,
+                               LocalDate applicationDate,
+                               Status status) {
+        if (applicationId == null || applicationId.trim().isEmpty()) {
+            throw new IllegalArgumentException("Application ID cannot be null or empty.");
+        }
+        if (adopter == null || animal == null) {
+            throw new IllegalArgumentException("Adopter and animal cannot be null.");
+        }
+        if (applicationDate == null || status == null) {
+            throw new IllegalArgumentException("Application date and status cannot be null.");
+        }
+        this.applicationId = applicationId;
+        this.adopter = adopter;
+        this.animal = animal;
+        this.applicationDate = applicationDate;
+        this.status = status;
+    }
+
     public String getApplicationId() {
         return applicationId;
     }
@@ -49,7 +70,6 @@ public class AdoptionApplication {
 
     public void approveApplication() {
         if (this.status != Status.PENDING) {
-            System.out.println("Application " + applicationId + " is already " + status + ".");
             return;
         }
 
@@ -57,25 +77,18 @@ public class AdoptionApplication {
             Adoptable adoptableAnimal = (Adoptable) animal;
             if (!adoptableAnimal.isAvailableForAdoption()) {
                 this.status = Status.REJECTED;
-                System.out.println("Application " + applicationId + " rejected: " +
-                                   animal.getName() + " is not available for adoption.");
                 return;
             }
             adoptableAnimal.setAvailableForAdoption(false);
             this.status = Status.APPROVED;
-            System.out.println("Application " + applicationId + " approved successfully.");
-        } else {
-            System.out.println("Animal does not implement Adoptable interface.");
         }
     }
 
     public void rejectApplication() {
         if (this.status != Status.PENDING) {
-            System.out.println("Application " + applicationId + " is already " + status + ".");
             return;
         }
         this.status = Status.REJECTED;
-        System.out.println("Application " + applicationId + " rejected successfully.");
     }
 
     @Override

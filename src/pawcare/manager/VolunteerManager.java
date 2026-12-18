@@ -115,8 +115,7 @@ public class VolunteerManager {
         return pending;
     }
 
-    public void markTaskCompleted(String taskId) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'markTaskCompleted'");
+    public boolean markTaskCompleted(String taskId) {
+        return completeTask(taskId);
     }
 }

@@ -87,12 +87,32 @@ public class MedicalPanel extends JPanel {
     }
 
     private void loadAnimals() {
+        refreshData();
+    }
+
+    public void refreshData() {
+        Animal selectedAnimal = (Animal) animalDropdown.getSelectedItem();
+        Integer selectedId = (selectedAnimal == null) ? null : selectedAnimal.getId();
 
         animalDropdown.removeAllItems();
 
-        // Replace getAllAnimals() if your method has another name
+        Animal toSelect = null;
         for (Animal animal : animalRegistry.getAllAnimals()) {
             animalDropdown.addItem(animal);
+            if (selectedId != null && animal.getId() == selectedId) {
+                toSelect = animal;
+            }
+        }
+
+        if (toSelect != null) {
+            animalDropdown.setSelectedItem(toSelect);
+            medicalHistory.setText(toSelect.viewMedicalHistory());
+        } else if (animalDropdown.getItemCount() > 0) {
+            Animal first = animalDropdown.getItemAt(0);
+            animalDropdown.setSelectedItem(first);
+            medicalHistory.setText(first.viewMedicalHistory());
+        } else {
+            medicalHistory.setText("");
         }
     }
 
@@ -134,8 +154,17 @@ public class MedicalPanel extends JPanel {
             String treatment =
                     treatmentField.getText().trim();
 
-            LocalDate date =
-                    LocalDate.parse(dateField.getText().trim());
+            String dateText = dateField.getText().trim();
+            LocalDate date;
+            try {
+                date = LocalDate.parse(dateText);
+            } catch (Exception ex) {
+                JOptionPane.showMessageDialog(this,
+                        "Invalid date format. Please use YYYY-MM-DD.",
+                        "Invalid Date",
+                        JOptionPane.ERROR_MESSAGE);
+                return;
+            }
 
             if (vaccination.isEmpty() ||
                 diagnosis.isEmpty() ||
@@ -153,7 +182,15 @@ public class MedicalPanel extends JPanel {
                     date
             );
 
-            selectedAnimal.addMedicalRecord(record);
+            boolean saved = animalRegistry.addMedicalRecord(selectedAnimal.getId(), record);
+
+            if (!saved) {
+                JOptionPane.showMessageDialog(this,
+                        "Unable to save medical record. Please refresh and try again.",
+                        "Save Error",
+                        JOptionPane.ERROR_MESSAGE);
+                return;
+            }
 
             JOptionPane.showMessageDialog(this,
                     "Medical record added successfully!");
@@ -170,7 +207,9 @@ public class MedicalPanel extends JPanel {
         } catch (Exception ex) {
 
             JOptionPane.showMessageDialog(this,
-                    "Error: " + ex.getMessage());
+                    "Error: " + ex.getMessage(),
+                    "Error",
+                    JOptionPane.ERROR_MESSAGE);
         }
     }
 }

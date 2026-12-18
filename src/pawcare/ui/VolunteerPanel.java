@@ -7,6 +7,7 @@ import pawcare.manager.*;
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
+import java.time.LocalDate;
 
 public class VolunteerPanel extends JPanel {
 
@@ -33,7 +34,12 @@ public class VolunteerPanel extends JPanel {
         volunteerTableModel = new DefaultTableModel(
                 new String[]{"ID", "Name", "Phone", "Skills", "Availability"},
                 0
-        );
+        ) {
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                return false;
+            }
+        };
 
         volunteerTable = new JTable(volunteerTableModel);
 
@@ -51,9 +57,14 @@ public class VolunteerPanel extends JPanel {
         JPanel taskPanel = new JPanel(new BorderLayout());
 
         taskTableModel = new DefaultTableModel(
-                new String[]{"Task ID", "Task", "Volunteer", "Status"},
+                new String[]{"Task ID", "Description", "Volunteer ID", "Scheduled Date", "Status"},
                 0
-        );
+        ) {
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                return false;
+            }
+        };
 
         taskTable = new JTable(taskTableModel);
 
@@ -148,14 +159,16 @@ public class VolunteerPanel extends JPanel {
 
     private void addTask() {
 
-        JTextField taskId = new JTextField();
-        JTextField taskName = new JTextField();
-        JTextField volunteerId = new JTextField();
+        JTextField taskIdField = new JTextField();
+        JTextField descriptionField = new JTextField();
+        JTextField volunteerIdField = new JTextField();
+        JTextField scheduledDateField = new JTextField(LocalDate.now().toString());
 
         Object[] fields = {
-                "Task ID:", taskId,
-                "Task Name:", taskName,
-                "Volunteer ID:", volunteerId
+                "Task ID:", taskIdField,
+                "Description:", descriptionField,
+                "Volunteer ID (optional):", volunteerIdField,
+                "Scheduled Date (YYYY-MM-DD):", scheduledDateField
         };
 
         int result = JOptionPane.showConfirmDialog(
@@ -168,16 +181,44 @@ public class VolunteerPanel extends JPanel {
         if (result == JOptionPane.OK_OPTION) {
 
             try {
+                String taskId = taskIdField.getText().trim();
+                String description = descriptionField.getText().trim();
+                String volunteerId = volunteerIdField.getText().trim();
+                if (volunteerId.isBlank()) {
+                    volunteerId = null;
+                }
 
-                // Adapt this constructor to your ShelterTask class
+                LocalDate scheduledDate;
+                try {
+                    scheduledDate = LocalDate.parse(scheduledDateField.getText().trim());
+                } catch (Exception ex) {
+                    JOptionPane.showMessageDialog(
+                            this,
+                            "Invalid date format. Please use YYYY-MM-DD.",
+                            "Invalid Date",
+                            JOptionPane.ERROR_MESSAGE
+                    );
+                    return;
+                }
+
                 ShelterTask task = new ShelterTask(
-                        taskId.getText().trim(),
-                        taskName.getText().trim(),
-                        volunteerId.getText().trim(), null
+                        taskId,
+                        volunteerId,
+                        description,
+                        scheduledDate
                 );
 
-                // Replace with your actual manager method
-                volunteerManager.addTask(task);
+                boolean added = volunteerManager.addTask(task);
+
+                if (!added) {
+                    JOptionPane.showMessageDialog(
+                            this,
+                            "Task could not be added. Check that the Task ID is unique and the Volunteer ID exists (or leave it blank).",
+                            "Add Task Failed",
+                            JOptionPane.WARNING_MESSAGE
+                    );
+                    return;
+                }
 
                 refreshTables();
 
@@ -187,7 +228,9 @@ public class VolunteerPanel extends JPanel {
             } catch (Exception ex) {
 
                 JOptionPane.showMessageDialog(this,
-                        "Error: " + ex.getMessage());
+                        "Error: " + ex.getMessage(),
+                        "Error",
+                        JOptionPane.ERROR_MESSAGE);
             }
         }
     }
@@ -209,13 +252,23 @@ public class VolunteerPanel extends JPanel {
                 selectedRow, 0
         ).toString();
 
-        // Replace with your actual manager method
-        volunteerManager.markTaskCompleted(taskId);
+        boolean completed = volunteerManager.completeTask(taskId);
 
         refreshTables();
 
-        JOptionPane.showMessageDialog(this,
-                "Task marked as completed!");
+        if (completed) {
+            JOptionPane.showMessageDialog(this,
+                    "Task marked as completed!");
+        } else {
+            JOptionPane.showMessageDialog(this,
+                    "Task could not be completed (it may already be completed or no longer exist).",
+                    "Complete Task",
+                    JOptionPane.WARNING_MESSAGE);
+        }
+    }
+
+    public void refreshData() {
+        refreshTables();
     }
 
     private void refreshTables() {
@@ -223,7 +276,6 @@ public class VolunteerPanel extends JPanel {
         volunteerTableModel.setRowCount(0);
         taskTableModel.setRowCount(0);
 
-        // Replace these methods with your manager's actual methods
         for (Volunteer v : volunteerManager.getAllVolunteers()) {
 
             volunteerTableModel.addRow(new Object[]{
@@ -239,8 +291,9 @@ public class VolunteerPanel extends JPanel {
 
             taskTableModel.addRow(new Object[]{
                     t.getTaskId(),
-                    t.getTaskId(),
-                    t.getVolunteerId(),
+                    t.getDescription(),
+                    t.getVolunteerId() == null ? "Unassigned" : t.getVolunteerId(),
+                    t.getScheduledDate(),
                     t.getStatus()
             });
         }

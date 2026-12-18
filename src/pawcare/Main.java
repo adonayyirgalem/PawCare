@@ -30,18 +30,14 @@ public class Main {
         );
 
         // 3. Launch Swing GUI
-        // Once Firaol updates PawCareGUI's constructor in Wave 2, switch to:
-        // SwingUtilities.invokeLater(() -> new PawCareGUI(
-        //     animalRegistry, adoptionManager, volunteerManager, inventoryManager, reportGenerator
-        // ));
         SwingUtilities.invokeLater(() -> {
-    new PawCareGUI(
-        animalRegistry,
-        adoptionManager,
-        volunteerManager,
-        inventoryManager,
-        reportGenerator
-    );
-});
+            new PawCareGUI(
+                animalRegistry,
+                adoptionManager,
+                volunteerManager,
+                inventoryManager,
+                reportGenerator
+            );
+        });
     }
 }

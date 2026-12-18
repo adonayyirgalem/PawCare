@@ -331,15 +331,23 @@ public class DatabaseManager {
                 Adopter adopter = adoptersById.get(rs.getString("adopter_id"));
                 Animal animal = animalsById.get(rs.getInt("animal_id"));
                 if (adopter != null && animal != null) {
+                    LocalDate applicationDate = LocalDate.parse(rs.getString("application_date"));
+                    AdoptionApplication.Status status =
+                        AdoptionApplication.Status.valueOf(rs.getString("status"));
                     AdoptionApplication app = new AdoptionApplication(
-                        rs.getString("application_id"), adopter, animal
+                        rs.getString("application_id"),
+                        adopter,
+                        animal,
+                        applicationDate,
+                        status
                     );
-                    app.setStatus(AdoptionApplication.Status.valueOf(rs.getString("status")));
                     apps.add(app);
                 }
             }
         } catch (SQLException e) {
             System.err.println("Error loading applications: " + e.getMessage());
+        } catch (RuntimeException e) {
+            System.err.println("Error parsing application data: " + e.getMessage());
         }
         return apps;
     }

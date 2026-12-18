@@ -88,8 +88,7 @@ public class ShelterTask {
                 + " | Status: " + (completed ? "Completed" : "Pending");
     }
 
-    public Object getStatus() {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'getStatus'");
+    public String getStatus() {
+        return completed ? "Completed" : "Pending";
     }
 }
