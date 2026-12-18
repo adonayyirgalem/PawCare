@@ -87,4 +87,9 @@ public class ShelterTask {
                 + " | Date: " + scheduledDate
                 + " | Status: " + (completed ? "Completed" : "Pending");
     }
+
+    public Object getStatus() {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'getStatus'");
+    }
 }
