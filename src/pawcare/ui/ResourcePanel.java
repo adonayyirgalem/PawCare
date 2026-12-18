@@ -34,8 +34,8 @@ public class ResourcePanel extends JPanel {
         add(infoPanel, BorderLayout.NORTH);
 
         String[] columns = {
-            "Item ID", "Name", "Category",
-            "Quantity", "Min Threshold", "Stock Status"
+                "Item ID", "Name", "Category",
+                "Quantity", "Min Threshold", "Stock Status"
         };
 
         tableModel = new DefaultTableModel(columns, 0) {
@@ -77,20 +77,20 @@ public class ResourcePanel extends JPanel {
     public void refreshTable() {
         tableModel.setRowCount(0);
 
-        ArrayList<ResourceItem> items =
-                inventoryManager.getAllItems();
+        ArrayList<ResourceItem> items = inventoryManager.getAllItems();
 
         for (ResourceItem item : items) {
             String status = item.isLowStock()
-                    ? "Low Stock" : "Available";
+                    ? "Low Stock"
+                    : "Available";
 
             Object[] row = {
-                item.getItemId(),
-                item.getName(),
-                item.getCategory(),
-                item.getQuantity(),
-                item.getMinThreshold(),
-                status
+                    item.getItemId(),
+                    item.getName(),
+                    item.getCategory(),
+                    item.getQuantity(),
+                    item.getMinThreshold(),
+                    status
             };
 
             tableModel.addRow(row);
@@ -99,22 +99,23 @@ public class ResourcePanel extends JPanel {
         updateInformation();
     }
 
+    public void refreshData() {
+        refreshTable();
+    }
+
     private void updateInformation() {
         occupancyLabel.setText(
                 "Shelter Occupancy: "
-                + inventoryManager.getCurrentOccupancy()
-                + " / "
-                + inventoryManager.getShelterCapacity()
-        );
+                        + inventoryManager.getCurrentOccupancy()
+                        + " / "
+                        + inventoryManager.getShelterCapacity());
 
-        ArrayList<ResourceItem> lowStockItems =
-                inventoryManager.getLowStockItems();
+        ArrayList<ResourceItem> lowStockItems = inventoryManager.getLowStockItems();
 
         if (lowStockItems.isEmpty()) {
             lowStockLabel.setText("Low-Stock Alerts: None");
         } else {
-            StringBuilder message =
-                    new StringBuilder("Low-Stock Alerts: ");
+            StringBuilder message = new StringBuilder("Low-Stock Alerts: ");
 
             for (int i = 0; i < lowStockItems.size(); i++) {
                 ResourceItem item = lowStockItems.get(i);
@@ -141,17 +142,16 @@ public class ResourcePanel extends JPanel {
         JTextField thresholdField = new JTextField();
 
         Object[] fields = {
-            "Item ID:", idField,
-            "Name:", nameField,
-            "Category:", categoryField,
-            "Quantity:", quantityField,
-            "Minimum Threshold:", thresholdField
+                "Item ID:", idField,
+                "Name:", nameField,
+                "Category:", categoryField,
+                "Quantity:", quantityField,
+                "Minimum Threshold:", thresholdField
         };
 
         int result = JOptionPane.showConfirmDialog(
                 this, fields, "Register New Resource",
-                JOptionPane.OK_CANCEL_OPTION
-        );
+                JOptionPane.OK_CANCEL_OPTION);
 
         if (result != JOptionPane.OK_OPTION) {
             return;
@@ -252,8 +252,7 @@ public class ResourcePanel extends JPanel {
 
         int confirm = JOptionPane.showConfirmDialog(
                 this, "Are you sure you want to remove this item?",
-                "Confirm Removal", JOptionPane.YES_NO_OPTION
-        );
+                "Confirm Removal", JOptionPane.YES_NO_OPTION);
 
         if (confirm == JOptionPane.YES_OPTION) {
             inventoryManager.removeItem(itemId);

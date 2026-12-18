@@ -21,8 +21,11 @@ public class PawCareGUI extends JFrame {
     private InventoryManager inventoryManager;
     private ReportGenerator reportGenerator;
 
-    // Dashboard panel
+    // GUI panels
     private DashboardPanel dashboardPanel;
+    private AnimalPanel animalPanel;
+    private AdoptionPanel adoptionPanel;
+    private ResourcePanel resourcePanel;
 
     // Constructor receives all five shared managers
     public PawCareGUI(
@@ -63,9 +66,10 @@ public class PawCareGUI extends JFrame {
     }
 
     private JPanel createAnimalsPanel() {
-        return new AnimalPanel(animalRegistry);
-    }
+        animalPanel = new AnimalPanel(animalRegistry);
+        return animalPanel;
 
+    }
 
     private JPanel createMedicalPanel() {
         return createStarterPanel("Medical",
@@ -73,8 +77,8 @@ public class PawCareGUI extends JFrame {
     }
 
     private JPanel createAdoptionsPanel() {
-        return createStarterPanel("Adoptions",
-                "Adopter profiles, matching, and applications will appear here.");
+        adoptionPanel = new AdoptionPanel(adoptionManager, animalRegistry);
+        return adoptionPanel;
     }
 
     private JPanel createVolunteersPanel() {
@@ -83,7 +87,8 @@ public class PawCareGUI extends JFrame {
     }
 
     private JPanel createResourcesPanel() {
-        return new ResourcePanel(inventoryManager);
+        resourcePanel = new ResourcePanel(inventoryManager);
+        return resourcePanel;
     }
 
     // Creates a temporary panel until the actual panel is connected
@@ -99,8 +104,7 @@ public class PawCareGUI extends JFrame {
         titleLabel.setFont(
                 new Font("SansSerif", Font.BOLD, 24));
 
-        JLabel subtitleLabel =
-                new JLabel(subtitle, SwingConstants.CENTER);
+        JLabel subtitleLabel = new JLabel(subtitle, SwingConstants.CENTER);
 
         subtitleLabel.setFont(
                 new Font("SansSerif", Font.PLAIN, 14));
@@ -121,5 +125,12 @@ public class PawCareGUI extends JFrame {
     // Refreshes the dashboard when requested
     public void refreshDashboard() {
         dashboardPanel.refreshData();
+    }
+
+    public void refreshAllPanels() {
+        dashboardPanel.refreshData();
+        animalPanel.refreshData();
+        adoptionPanel.refreshData();
+        resourcePanel.refreshData();
     }
 }

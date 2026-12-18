@@ -1,4 +1,3 @@
-
 package pawcare.ui;
 
 import pawcare.manager.AnimalRegistry;
@@ -53,9 +52,9 @@ public class AnimalPanel extends JPanel {
         add(topPanel, BorderLayout.NORTH);
 
         String[] columns = {
-            "ID", "Type", "Name", "Age", "Breed",
-            "Gender", "Health", "Rescue Location",
-            "Special Attribute", "Adoption Status"
+                "ID", "Type", "Name", "Age", "Breed",
+                "Gender", "Health", "Rescue Location",
+                "Special Attribute", "Adoption Status"
         };
 
         tableModel = new DefaultTableModel(columns, 0) {
@@ -113,6 +112,10 @@ public class AnimalPanel extends JPanel {
         }
     }
 
+    public void refreshData() {
+        refreshTable();
+    }
+
     private void searchAnimals() {
 
         String name = searchField.getText().trim();
@@ -160,20 +163,21 @@ public class AnimalPanel extends JPanel {
             Adoptable adoptable = (Adoptable) animal;
 
             adoptionStatus = adoptable.isAvailableForAdoption()
-                    ? "Available" : "Not Available";
+                    ? "Available"
+                    : "Not Available";
         }
 
         Object[] row = {
-            animal.getId(),
-            type,
-            animal.getName(),
-            animal.getAge(),
-            animal.getBreed(),
-            animal.getGender(),
-            animal.getHealthStatus(),
-            animal.getRescueLocation(),
-            specialAttribute,
-            adoptionStatus
+                animal.getId(),
+                type,
+                animal.getName(),
+                animal.getAge(),
+                animal.getBreed(),
+                animal.getGender(),
+                animal.getHealthStatus(),
+                animal.getRescueLocation(),
+                specialAttribute,
+                adoptionStatus
         };
 
         tableModel.addRow(row);
@@ -188,25 +192,24 @@ public class AnimalPanel extends JPanel {
         JTextField healthField = new JTextField();
         JTextField locationField = new JTextField();
 
-        JComboBox<String> typeBox =
-                new JComboBox<>(new String[]{"Dog", "Cat"});
+        JComboBox<String> typeBox = new JComboBox<>(new String[] { "Dog", "Cat" });
 
-        JComboBox<String> genderBox =
-                new JComboBox<>(new String[]{"Male", "Female"});
+        JComboBox<String> genderBox = new JComboBox<>(new String[] { "Male", "Female" });
 
         JCheckBox specialBox = new JCheckBox("Trained");
-        JCheckBox availableBox =
-                new JCheckBox("Available for adoption", true);
+        JCheckBox availableBox = new JCheckBox("Available for adoption", true);
 
         JLabel specialLabel = new JLabel("Trained:");
 
         typeBox.addActionListener(e -> {
             specialLabel.setText(
                     typeBox.getSelectedItem().equals("Dog")
-                    ? "Trained:" : "Indoor:");
+                            ? "Trained:"
+                            : "Indoor:");
             specialBox.setText(
                     typeBox.getSelectedItem().equals("Dog")
-                    ? "Trained" : "Indoor");
+                            ? "Trained"
+                            : "Indoor");
         });
 
         JPanel form = new JPanel(new GridLayout(0, 2, 8, 8));
@@ -291,8 +294,7 @@ public class AnimalPanel extends JPanel {
                         availableBox.isSelected());
             }
 
-            boolean registered =
-                    animalRegistry.registerAnimal(animal);
+            boolean registered = animalRegistry.registerAnimal(animal);
 
             if (registered) {
                 refreshTable();
