@@ -83,8 +83,7 @@ public class PawCareGUI extends JFrame {
     }
 
     private JPanel createResourcesPanel() {
-        return createStarterPanel("Resources",
-                "Inventory items and low-stock thresholds will appear here.");
+        return new ResourcePanel(inventoryManager);
     }
 
     // Creates a temporary panel until the actual panel is connected
