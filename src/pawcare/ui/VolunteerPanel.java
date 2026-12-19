@@ -6,6 +6,7 @@ import pawcare.manager.*;
 
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
+import javax.swing.table.DefaultTableCellRenderer;
 import java.awt.*;
 import java.time.LocalDate;
 
@@ -19,16 +20,17 @@ public class VolunteerPanel extends JPanel {
     private DefaultTableModel volunteerTableModel;
     private DefaultTableModel taskTableModel;
 
+    private JComboBox<String> taskFilter;
+
     public VolunteerPanel(VolunteerManager volunteerManager) {
 
         this.volunteerManager = volunteerManager;
 
         setLayout(new BorderLayout(10, 10));
 
-        // Create tabs
         JTabbedPane tabs = new JTabbedPane();
 
-        // Volunteer tab
+        // VOLUNTEER TAB
         JPanel volunteerPanel = new JPanel(new BorderLayout());
 
         volunteerTableModel = new DefaultTableModel(
@@ -48,16 +50,21 @@ public class VolunteerPanel extends JPanel {
                 BorderLayout.CENTER
         );
 
-        JButton registerButton =
-                new JButton("Register Volunteer");
+        JPanel volunteerButtons = new JPanel();
 
-        volunteerPanel.add(registerButton, BorderLayout.SOUTH);
+        JButton registerButton = new JButton("Register Volunteer");
+        JButton deleteButton = new JButton("Delete Volunteer");
 
-        // Task tab
-        JPanel taskPanel = new JPanel(new BorderLayout());
+        volunteerButtons.add(registerButton);
+        volunteerButtons.add(deleteButton);
+
+        volunteerPanel.add(volunteerButtons, BorderLayout.SOUTH);
+
+        // TASK TAB
+        JPanel taskPanel = new JPanel(new BorderLayout(5, 5));
 
         taskTableModel = new DefaultTableModel(
-                new String[]{"Task ID", "Description", "Volunteer ID", "Scheduled Date", "Status"},
+                new String[]{"Task ID", "Task", "Volunteer", "Status"},
                 0
         ) {
             @Override
@@ -68,20 +75,82 @@ public class VolunteerPanel extends JPanel {
 
         taskTable = new JTable(taskTableModel);
 
+        // Highlight task status
+        taskTable.getColumnModel()
+                .getColumn(4)
+                .setCellRenderer(new DefaultTableCellRenderer() {
+
+                    @Override
+                    public Component getTableCellRendererComponent(
+                            JTable table,
+                            Object value,
+                            boolean isSelected,
+                            boolean hasFocus,
+                            int row,
+                            int column) {
+
+                        Component component =
+                                super.getTableCellRendererComponent(
+                                        table,
+                                        value,
+                                        isSelected,
+                                        hasFocus,
+                                        row,
+                                        column
+                                );
+
+                        if (!isSelected) {
+
+                            if ("Completed".equals(value)) {
+                                component.setBackground(
+                                        new Color(200, 240, 210)
+                                );
+                                component.setForeground(
+                                        new Color(20, 100, 40)
+                                );
+
+                            } else {
+                                component.setBackground(
+                                        new Color(255, 240, 190)
+                                );
+                                component.setForeground(
+                                        new Color(130, 90, 0)
+                                );
+                            }
+                        }
+
+                        return component;
+                    }
+                });
+
         taskPanel.add(
                 new JScrollPane(taskTable),
                 BorderLayout.CENTER
         );
 
+        // TASK FILTER
+        JPanel filterPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
+
+        filterPanel.add(new JLabel("Filter Tasks:"));
+
+        taskFilter = new JComboBox<>(
+                new String[]{"All Tasks", "Pending Tasks"}
+        );
+
+        filterPanel.add(taskFilter);
+
+        taskPanel.add(filterPanel, BorderLayout.NORTH);
+
+        // TASK BUTTONS
         JPanel taskButtons = new JPanel();
 
         JButton addTaskButton = new JButton("Add Task");
-
-        JButton completeButton =
-                new JButton("Mark Completed");
+        JButton completeButton = new JButton("Mark Completed");
+        JButton assignButton = new JButton("Reassign Task");
 
         taskButtons.add(addTaskButton);
         taskButtons.add(completeButton);
+        taskButtons.add(assignButton);
 
         taskPanel.add(taskButtons, BorderLayout.SOUTH);
 
@@ -90,22 +159,19 @@ public class VolunteerPanel extends JPanel {
 
         add(tabs, BorderLayout.CENTER);
 
-        // Button actions
-        registerButton.addActionListener(
-                e -> registerVolunteer()
-        );
+        // BUTTON ACTIONS
+        registerButton.addActionListener(e -> registerVolunteer());
+        deleteButton.addActionListener(e -> deleteVolunteer());
+        addTaskButton.addActionListener(e -> addTask());
+        completeButton.addActionListener(e -> completeTask());
+        assignButton.addActionListener(e -> reassignTask());
 
-        addTaskButton.addActionListener(
-                e -> addTask()
-        );
-
-        completeButton.addActionListener(
-                e -> completeTask()
-        );
+        taskFilter.addActionListener(e -> refreshTables());
 
         refreshTables();
     }
 
+    // REGISTER VOLUNTEER
     private void registerVolunteer() {
 
         JTextField id = new JTextField();
@@ -141,22 +207,77 @@ public class VolunteerPanel extends JPanel {
                         availability.getText().trim()
                 );
 
-                // Replace with your actual manager method
                 volunteerManager.registerVolunteer(volunteer);
 
                 refreshTables();
 
-                JOptionPane.showMessageDialog(this,
-                        "Volunteer registered successfully!");
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Volunteer registered successfully!"
+                );
 
             } catch (Exception ex) {
 
-                JOptionPane.showMessageDialog(this,
-                        "Error: " + ex.getMessage());
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Error: " + ex.getMessage()
+                );
             }
         }
     }
 
+    // DELETE VOLUNTEER
+    private void deleteVolunteer() {
+
+        int selectedRow = volunteerTable.getSelectedRow();
+
+        if (selectedRow == -1) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Please select a volunteer to delete."
+            );
+            return;
+        }
+
+        selectedRow = volunteerTable.convertRowIndexToModel(selectedRow);
+
+        String volunteerId = volunteerTableModel.getValueAt(
+                selectedRow, 0
+        ).toString();
+
+        int confirmation = JOptionPane.showConfirmDialog(
+                this,
+                "Are you sure you want to delete volunteer "
+                        + volunteerId + "?",
+                "Confirm Deletion",
+                JOptionPane.YES_NO_OPTION,
+                JOptionPane.WARNING_MESSAGE
+        );
+
+        if (confirmation == JOptionPane.YES_OPTION) {
+
+            try {
+
+                volunteerManager.removeVolunteer(volunteerId);
+
+                refreshTables();
+
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Volunteer deleted successfully!"
+                );
+
+            } catch (Exception ex) {
+
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Error: " + ex.getMessage()
+                );
+            }
+        }
+    }
+
+    // ADD TASK
     private void addTask() {
 
         JTextField taskIdField = new JTextField();
@@ -164,11 +285,14 @@ public class VolunteerPanel extends JPanel {
         JTextField volunteerIdField = new JTextField();
         JTextField scheduledDateField = new JTextField(LocalDate.now().toString());
 
+        // Automatically fill today's date
+        JTextField dateField =
+                new JTextField(LocalDate.now().toString());
+
         Object[] fields = {
-                "Task ID:", taskIdField,
-                "Description:", descriptionField,
-                "Volunteer ID (optional):", volunteerIdField,
-                "Scheduled Date (YYYY-MM-DD):", scheduledDateField
+                "Task ID:", taskId,
+                "Task Name:", taskName,
+                "Volunteer ID:", volunteerId
         };
 
         int result = JOptionPane.showConfirmDialog(
@@ -181,94 +305,58 @@ public class VolunteerPanel extends JPanel {
         if (result == JOptionPane.OK_OPTION) {
 
             try {
-                String taskId = taskIdField.getText().trim();
-                String description = descriptionField.getText().trim();
-                String volunteerId = volunteerIdField.getText().trim();
-                if (volunteerId.isBlank()) {
-                    volunteerId = null;
-                }
 
-                LocalDate scheduledDate;
-                try {
-                    scheduledDate = LocalDate.parse(scheduledDateField.getText().trim());
-                } catch (Exception ex) {
-                    JOptionPane.showMessageDialog(
-                            this,
-                            "Invalid date format. Please use YYYY-MM-DD.",
-                            "Invalid Date",
-                            JOptionPane.ERROR_MESSAGE
-                    );
-                    return;
-                }
-
+                // Adapt this constructor to your ShelterTask class
                 ShelterTask task = new ShelterTask(
-                        taskId,
-                        volunteerId,
-                        description,
-                        scheduledDate
+                        taskId.getText().trim(),
+                        taskName.getText().trim(),
+                        volunteerId.getText().trim(), null
                 );
 
-                boolean added = volunteerManager.addTask(task);
-
-                if (!added) {
-                    JOptionPane.showMessageDialog(
-                            this,
-                            "Task could not be added. Check that the Task ID is unique and the Volunteer ID exists (or leave it blank).",
-                            "Add Task Failed",
-                            JOptionPane.WARNING_MESSAGE
-                    );
-                    return;
-                }
+                // Replace with your actual manager method
+                volunteerManager.addTask(task);
 
                 refreshTables();
 
-                JOptionPane.showMessageDialog(this,
-                        "Task added successfully!");
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Task added successfully!"
+                );
 
             } catch (Exception ex) {
 
                 JOptionPane.showMessageDialog(this,
-                        "Error: " + ex.getMessage(),
-                        "Error",
-                        JOptionPane.ERROR_MESSAGE);
+                        "Error: " + ex.getMessage());
             }
         }
     }
 
+    // COMPLETE TASK
     private void completeTask() {
 
-        int selectedRow =
-                taskTable.getSelectedRow();
+        int selectedRow = taskTable.getSelectedRow();
 
         if (selectedRow == -1) {
-
-            JOptionPane.showMessageDialog(this,
-                    "Please select a task.");
-
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Please select a task."
+            );
             return;
         }
+
+        selectedRow = taskTable.convertRowIndexToModel(selectedRow);
 
         String taskId = taskTableModel.getValueAt(
                 selectedRow, 0
         ).toString();
 
-        boolean completed = volunteerManager.completeTask(taskId);
+        // Replace with your actual manager method
+        volunteerManager.markTaskCompleted(taskId);
 
-        refreshTables();
+            refreshTables();
 
-        if (completed) {
-            JOptionPane.showMessageDialog(this,
-                    "Task marked as completed!");
-        } else {
-            JOptionPane.showMessageDialog(this,
-                    "Task could not be completed (it may already be completed or no longer exist).",
-                    "Complete Task",
-                    JOptionPane.WARNING_MESSAGE);
-        }
-    }
-
-    public void refreshData() {
-        refreshTables();
+        JOptionPane.showMessageDialog(this,
+                "Task marked as completed!");
     }
 
     private void refreshTables() {
@@ -276,6 +364,7 @@ public class VolunteerPanel extends JPanel {
         volunteerTableModel.setRowCount(0);
         taskTableModel.setRowCount(0);
 
+        // Replace these methods with your manager's actual methods
         for (Volunteer v : volunteerManager.getAllVolunteers()) {
 
             volunteerTableModel.addRow(new Object[]{
@@ -287,13 +376,21 @@ public class VolunteerPanel extends JPanel {
             });
         }
 
+        // Refresh task table
         for (ShelterTask t : volunteerManager.getAllTasks()) {
+
+            boolean completed = t.isCompleted();
+
+            // Pending task filter
+            if ("Pending Tasks".equals(taskFilter.getSelectedItem())
+                    && completed) {
+                continue;
+            }
 
             taskTableModel.addRow(new Object[]{
                     t.getTaskId(),
-                    t.getDescription(),
-                    t.getVolunteerId() == null ? "Unassigned" : t.getVolunteerId(),
-                    t.getScheduledDate(),
+                    t.getTaskId(),
+                    t.getVolunteerId(),
                     t.getStatus()
             });
         }

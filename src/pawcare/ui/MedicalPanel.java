@@ -14,6 +14,7 @@ public class MedicalPanel extends JPanel {
 
     private JComboBox<Animal> animalDropdown;
     private JTextArea medicalHistory;
+    private JLabel animalSummary;
 
     private JTextField vaccinationField;
     private JTextField diagnosisField;
@@ -32,24 +33,33 @@ public class MedicalPanel extends JPanel {
         topPanel.add(new JLabel("Select Animal:"));
 
         animalDropdown = new JComboBox<>();
-
         topPanel.add(animalDropdown);
 
         JButton viewButton = new JButton("View History");
-
         topPanel.add(viewButton);
 
         add(topPanel, BorderLayout.NORTH);
 
-        // CENTER PANEL: Medical history
-        medicalHistory = new JTextArea(12, 40);
+        // CENTER PANEL: Summary and medical history
+        JPanel centerPanel = new JPanel(new BorderLayout(5, 5));
 
+        // Animal summary
+        animalSummary = new JLabel("Select an animal to view details.");
+        animalSummary.setBorder(
+                BorderFactory.createEmptyBorder(5, 5, 5, 5)
+        );
+
+        centerPanel.add(animalSummary, BorderLayout.NORTH);
+
+        // Medical history
+        medicalHistory = new JTextArea(12, 40);
         medicalHistory.setEditable(false);
 
-        JScrollPane scrollPane =
-                new JScrollPane(medicalHistory);
+        JScrollPane scrollPane = new JScrollPane(medicalHistory);
 
-        add(scrollPane, BorderLayout.CENTER);
+        centerPanel.add(scrollPane, BorderLayout.CENTER);
+
+        add(centerPanel, BorderLayout.CENTER);
 
         // BOTTOM PANEL: Add medical record
         JPanel formPanel = new JPanel(new GridLayout(5, 2, 5, 5));
@@ -57,7 +67,9 @@ public class MedicalPanel extends JPanel {
         vaccinationField = new JTextField();
         diagnosisField = new JTextField();
         treatmentField = new JTextField();
-        dateField = new JTextField();
+
+        // Automatically set today's date
+        dateField = new JTextField(LocalDate.now().toString());
 
         formPanel.add(new JLabel("Vaccination:"));
         formPanel.add(vaccinationField);
@@ -72,7 +84,6 @@ public class MedicalPanel extends JPanel {
         formPanel.add(dateField);
 
         JButton addButton = new JButton("Add Medical Record");
-
         formPanel.add(addButton);
 
         add(formPanel, BorderLayout.SOUTH);
@@ -84,6 +95,9 @@ public class MedicalPanel extends JPanel {
         viewButton.addActionListener(e -> viewHistory());
 
         addButton.addActionListener(e -> addMedicalRecord());
+
+        // Update summary when selected animal changes
+        animalDropdown.addActionListener(e -> updateAnimalSummary());
     }
 
     private void loadAnimals() {
@@ -116,6 +130,24 @@ public class MedicalPanel extends JPanel {
         }
     }
 
+    // Display selected animal information
+    private void updateAnimalSummary() {
+
+        Animal selectedAnimal =
+                (Animal) animalDropdown.getSelectedItem();
+
+        if (selectedAnimal == null) {
+            animalSummary.setText("No animal selected.");
+            return;
+        }
+
+        animalSummary.setText(
+                "Species: " + selectedAnimal.getSpecies()
+                + " | Breed: " + selectedAnimal.getBreed()
+                + " | Health Status: " + selectedAnimal.getHealthStatus()
+        );
+    }
+
     private void viewHistory() {
 
         Animal selectedAnimal =
@@ -126,6 +158,8 @@ public class MedicalPanel extends JPanel {
                     "Please select an animal.");
             return;
         }
+
+        updateAnimalSummary();
 
         medicalHistory.setText(
                 selectedAnimal.viewMedicalHistory()
@@ -166,9 +200,9 @@ public class MedicalPanel extends JPanel {
                 return;
             }
 
-            if (vaccination.isEmpty() ||
-                diagnosis.isEmpty() ||
-                treatment.isEmpty()) {
+            if (vaccination.isEmpty()
+                    || diagnosis.isEmpty()
+                    || treatment.isEmpty()) {
 
                 throw new IllegalArgumentException(
                         "All fields must be completed."
@@ -192,17 +226,25 @@ public class MedicalPanel extends JPanel {
                 return;
             }
 
+            // Success message
             JOptionPane.showMessageDialog(this,
                     "Medical record added successfully!");
 
+            // Refresh medical history
             medicalHistory.setText(
                     selectedAnimal.viewMedicalHistory()
             );
 
+            // Refresh animal summary
+            updateAnimalSummary();
+
+            // Clear input fields
             vaccinationField.setText("");
             diagnosisField.setText("");
             treatmentField.setText("");
-            dateField.setText("");
+
+            // Reset date to today's date
+            dateField.setText(LocalDate.now().toString());
 
         } catch (Exception ex) {
 
