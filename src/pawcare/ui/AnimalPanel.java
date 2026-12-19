@@ -1,5 +1,6 @@
 package pawcare.ui;
 
+import pawcare.db.DatabaseManager;
 import pawcare.manager.AnimalRegistry;
 import pawcare.manager.InventoryManager;
 import pawcare.model.Animal;
@@ -59,8 +60,8 @@ public class AnimalPanel extends JPanel {
         add(topPanel, BorderLayout.NORTH);
 
         String[] columns = {
-                "ID", "Type", "Name", "Age", "Breed",
-                "Gender", "Health", "Rescue Location",
+                "Animal ID", "Species", "Name", "Age", "Breed",
+                "Gender", "Health Status", "Rescue Location",
                 "Special Attribute", "Adoption Status"
         };
 
@@ -77,6 +78,19 @@ public class AnimalPanel extends JPanel {
 
         animalTable.setRowHeight(25);
 
+        animalTable.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);
+
+        int[] columnWidths = {
+                60, 80, 120, 50, 120,
+                80, 130, 160, 130, 130
+        };
+
+        for (int i = 0; i < columnWidths.length; i++) {
+            animalTable.getColumnModel()
+                    .getColumn(i)
+                    .setPreferredWidth(columnWidths[i]);
+        }
+
         JScrollPane scrollPane = new JScrollPane(animalTable);
 
         add(scrollPane, BorderLayout.CENTER);
@@ -84,10 +98,12 @@ public class AnimalPanel extends JPanel {
         JPanel buttonPanel = new JPanel();
 
         JButton addButton = new JButton("Register Animal");
+        JButton editHealthButton = new JButton("Edit Health / Status");
         JButton deleteButton = new JButton("Delete Selected");
         JButton refreshButton = new JButton("Refresh");
 
         buttonPanel.add(addButton);
+        buttonPanel.add(editHealthButton);
         buttonPanel.add(deleteButton);
         buttonPanel.add(refreshButton);
 
@@ -100,6 +116,8 @@ public class AnimalPanel extends JPanel {
         showAllButton.addActionListener(e -> refreshTable());
 
         addButton.addActionListener(e -> registerAnimal());
+
+        editHealthButton.addActionListener(e -> editAnimalHealth());
 
         deleteButton.addActionListener(e -> deleteAnimal());
 
@@ -339,6 +357,56 @@ public class AnimalPanel extends JPanel {
                     "Invalid Input",
                     JOptionPane.ERROR_MESSAGE);
         }
+    }
+
+    private void editAnimalHealth() {
+        int selectedRow = animalTable.getSelectedRow();
+
+        if (selectedRow == -1) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Please select an animal first.");
+            return;
+        }
+
+        int id = (int) tableModel.getValueAt(selectedRow, 0);
+        Animal animal = animalRegistry.findById(id);
+
+        if (animal == null) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Animal not found.");
+            return;
+        }
+
+        String newHealth = JOptionPane.showInputDialog(
+                this,
+                "Enter the new health status:",
+                animal.getHealthStatus());
+
+        if (newHealth == null) {
+            return;
+        }
+
+        newHealth = newHealth.trim();
+
+        if (newHealth.isEmpty()) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Health status cannot be empty.",
+                    "Invalid Input",
+                    JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        animal.setHealthStatus(newHealth);
+        DatabaseManager.saveAnimal(animal);
+
+        refreshTable();
+
+        JOptionPane.showMessageDialog(
+                this,
+                "Animal health status updated successfully!");
     }
 
     private void deleteAnimal() {
