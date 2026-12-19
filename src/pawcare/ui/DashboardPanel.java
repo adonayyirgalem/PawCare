@@ -5,6 +5,7 @@ import pawcare.manager.ReportGenerator;
 import pawcare.model.ResourceItem;
 
 import javax.swing.*;
+import javax.swing.border.*;
 import java.awt.*;
 import java.util.ArrayList;
 
@@ -12,7 +13,6 @@ public class DashboardPanel extends JPanel {
 
     private ReportGenerator reportGenerator;
 
-    // Labels that display the shelter statistics
     private JLabel totalRescuedLabel;
     private JLabel availableLabel;
     private JLabel adoptedLabel;
@@ -20,13 +20,17 @@ public class DashboardPanel extends JPanel {
     private JLabel occupancyLabel;
     private JLabel lowStockLabel;
 
-    // Area used to display low-stock item details
     private JTextArea lowStockArea;
-
-    // Refresh button
+    private JProgressBar occupancyBar;
     private JButton refreshButton;
 
-    // Constructor receives ReportGenerator
+    // Dashboard colors
+    private final Color BLUE = new Color(55, 125, 190);
+    private final Color GREEN = new Color(65, 155, 105);
+    private final Color ORANGE = new Color(225, 155, 55);
+    private final Color RED = new Color(195, 75, 65);
+    private final Color LIGHT_BACKGROUND = new Color(245, 247, 250);
+
     public DashboardPanel(ReportGenerator reportGenerator) {
 
         if (reportGenerator == null) {
@@ -37,80 +41,160 @@ public class DashboardPanel extends JPanel {
         this.reportGenerator = reportGenerator;
 
         setLayout(new BorderLayout(15, 15));
+        setBackground(LIGHT_BACKGROUND);
         setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
 
         // Dashboard heading
-        JLabel heading = new JLabel("PawCare Dashboard",
-                SwingConstants.CENTER);
-
+        JLabel heading = new JLabel(
+                "PawCare Dashboard", SwingConstants.CENTER);
         heading.setFont(new Font("Arial", Font.BOLD, 26));
+        heading.setForeground(new Color(45, 65, 85));
 
         add(heading, BorderLayout.NORTH);
 
-        // Panel containing the six statistics
-        JPanel statisticsPanel = new JPanel(new GridLayout(2, 3, 15, 15));
+        // Statistics cards
+        JPanel statisticsPanel = new JPanel(
+                new GridLayout(2, 3, 15, 15));
+        statisticsPanel.setBackground(LIGHT_BACKGROUND);
 
-        totalRescuedLabel = new JLabel("Total Rescued: 0");
-        availableLabel = new JLabel("Available: 0");
-        adoptedLabel = new JLabel("Adopted: 0");
-        pendingLabel = new JLabel("Pending Applications: 0");
-        occupancyLabel = new JLabel("Occupancy: 0%");
-        lowStockLabel = new JLabel("Low-Stock Items: 0");
+        totalRescuedLabel = new JLabel("0");
+        availableLabel = new JLabel("0");
+        adoptedLabel = new JLabel("0");
+        pendingLabel = new JLabel("0");
+        occupancyLabel = new JLabel("0%");
+        lowStockLabel = new JLabel("0");
 
-        // Add the statistics to the panel
-        statisticsPanel.add(createMetricPanel(totalRescuedLabel));
-        statisticsPanel.add(createMetricPanel(availableLabel));
-        statisticsPanel.add(createMetricPanel(adoptedLabel));
-        statisticsPanel.add(createMetricPanel(pendingLabel));
-        statisticsPanel.add(createMetricPanel(occupancyLabel));
-        statisticsPanel.add(createMetricPanel(lowStockLabel));
+        statisticsPanel.add(
+                createMetricPanel("Total Rescued",
+                        totalRescuedLabel, BLUE));
 
-        // Low-stock details section
-        lowStockArea = new JTextArea(8, 30);
+        statisticsPanel.add(
+                createMetricPanel("Available Animals",
+                        availableLabel, GREEN));
+
+        statisticsPanel.add(
+                createMetricPanel("Adopted Animals",
+                        adoptedLabel, BLUE));
+
+        statisticsPanel.add(
+                createMetricPanel("Pending Applications",
+                        pendingLabel, ORANGE));
+
+        statisticsPanel.add(
+                createMetricPanel("Shelter Occupancy",
+                        occupancyLabel, BLUE));
+
+        statisticsPanel.add(
+                createMetricPanel("Low-Stock Items",
+                        lowStockLabel, RED));
+
+        // Main content area
+        JPanel centerPanel = new JPanel();
+        centerPanel.setLayout(
+                new BoxLayout(centerPanel, BoxLayout.Y_AXIS));
+        centerPanel.setBackground(LIGHT_BACKGROUND);
+
+        centerPanel.add(statisticsPanel);
+        centerPanel.add(Box.createVerticalStrut(15));
+
+        // Occupancy progress bar
+        JPanel progressPanel = new JPanel(new BorderLayout(10, 8));
+        progressPanel.setBackground(Color.WHITE);
+        progressPanel.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(new Color(215, 220, 225)),
+                BorderFactory.createEmptyBorder(12, 15, 12, 15)));
+
+        JLabel progressHeading = new JLabel("Shelter Capacity");
+        progressHeading.setFont(
+                new Font("Arial", Font.BOLD, 15));
+
+        occupancyBar = new JProgressBar(0, 100);
+        occupancyBar.setValue(0);
+        occupancyBar.setStringPainted(true);
+        occupancyBar.setString("0%");
+        occupancyBar.setPreferredSize(new Dimension(300, 24));
+        occupancyBar.setForeground(GREEN);
+
+        progressPanel.add(progressHeading, BorderLayout.NORTH);
+        progressPanel.add(occupancyBar, BorderLayout.CENTER);
+
+        centerPanel.add(progressPanel);
+        centerPanel.add(Box.createVerticalStrut(15));
+
+        // Low-stock alert section
+        JLabel lowStockHeading = new JLabel("Low-Stock Alerts");
+        lowStockHeading.setFont(
+                new Font("Arial", Font.BOLD, 17));
+
+        lowStockArea = new JTextArea(5, 30);
         lowStockArea.setEditable(false);
-        lowStockArea.setFont(new Font("Monospaced", Font.PLAIN, 13));
+        lowStockArea.setLineWrap(true);
+        lowStockArea.setWrapStyleWord(true);
+        lowStockArea.setFont(
+                new Font("Arial", Font.PLAIN, 13));
+        lowStockArea.setBorder(
+                BorderFactory.createEmptyBorder(10, 10, 10, 10));
 
         JScrollPane scrollPane = new JScrollPane(lowStockArea);
 
-        JPanel centerPanel = new JPanel(new BorderLayout(10, 10));
+        JPanel lowStockPanel = new JPanel(new BorderLayout(5, 8));
+        lowStockPanel.setBackground(Color.WHITE);
+        lowStockPanel.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(
+                        new Color(215, 220, 225)),
+                BorderFactory.createEmptyBorder(12, 15, 12, 15)));
 
-        centerPanel.add(statisticsPanel, BorderLayout.NORTH);
-
-        JLabel lowStockHeading = new JLabel("Low-Stock Alerts");
-        lowStockHeading.setFont(new Font("Arial", Font.BOLD, 17));
-
-        JPanel lowStockPanel = new JPanel(new BorderLayout(5, 5));
         lowStockPanel.add(lowStockHeading, BorderLayout.NORTH);
         lowStockPanel.add(scrollPane, BorderLayout.CENTER);
 
-        centerPanel.add(lowStockPanel, BorderLayout.CENTER);
+        centerPanel.add(lowStockPanel);
 
         add(centerPanel, BorderLayout.CENTER);
 
         // Refresh button
         refreshButton = new JButton("Refresh");
-
+        refreshButton.setFont(
+                new Font("Arial", Font.BOLD, 13));
         refreshButton.addActionListener(e -> refreshData());
 
         JPanel buttonPanel = new JPanel();
+        buttonPanel.setBackground(LIGHT_BACKGROUND);
         buttonPanel.add(refreshButton);
 
         add(buttonPanel, BorderLayout.SOUTH);
 
-        // Load the initial dashboard information
         refreshData();
     }
 
-    // Creates a panel for each statistic
-    private JPanel createMetricPanel(JLabel label) {
+    // Creates a bordered statistic card
+    private JPanel createMetricPanel(
+            String title, JLabel valueLabel, Color accent) {
 
-        JPanel panel = new JPanel(new GridBagLayout());
+        JPanel panel = new JPanel(new BorderLayout(5, 10));
+        panel.setBackground(Color.WHITE);
 
-        panel.setBorder(BorderFactory.createLineBorder(Color.GRAY));
+        panel.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createMatteBorder(
+                        0, 5, 0, 0, accent),
+                BorderFactory.createCompoundBorder(
+                        BorderFactory.createLineBorder(
+                                new Color(220, 225, 230)),
+                        BorderFactory.createEmptyBorder(
+                                12, 15, 12, 15))));
 
-        label.setFont(new Font("Arial", Font.BOLD, 16));
+        JLabel titleLabel = new JLabel(title);
+        titleLabel.setFont(
+                new Font("Arial", Font.PLAIN, 13));
+        titleLabel.setForeground(Color.DARK_GRAY);
 
-        panel.add(label);
+        valueLabel.setFont(
+                new Font("Arial", Font.BOLD, 28));
+        valueLabel.setForeground(accent);
+        valueLabel.setHorizontalAlignment(
+                SwingConstants.CENTER);
+
+        panel.add(titleLabel, BorderLayout.NORTH);
+        panel.add(valueLabel, BorderLayout.CENTER);
 
         return panel;
     }
@@ -121,46 +205,68 @@ public class DashboardPanel extends JPanel {
         try {
 
             int total = reportGenerator.getTotalRescuedAnimals();
-
             int available = reportGenerator.getAvailableAnimals();
-
             int adopted = reportGenerator.getAdoptedAnimals();
-
             int pending = reportGenerator.getPendingApplications();
 
-            int currentOccupancy = reportGenerator.getCurrentOccupancy();
+            int currentOccupancy =
+                    reportGenerator.getCurrentOccupancy();
 
             int capacity = reportGenerator.getShelterCapacity();
 
-            double occupancy = reportGenerator.getOccupancyPercentage();
+            double occupancy =
+                    reportGenerator.getOccupancyPercentage();
 
             ArrayList<ResourceItem> lowStockItems =
                     reportGenerator.getLowStockItems();
 
-            // Update the statistics
-            totalRescuedLabel.setText("Total Rescued: " + total);
-
-            availableLabel.setText("Available: " + available);
-
-            adoptedLabel.setText("Adopted: " + adopted);
-
-            pendingLabel.setText("Pending Applications: " + pending);
+            // Update statistic cards
+            totalRescuedLabel.setText(String.valueOf(total));
+            availableLabel.setText(String.valueOf(available));
+            adoptedLabel.setText(String.valueOf(adopted));
+            pendingLabel.setText(String.valueOf(pending));
 
             occupancyLabel.setText(
-                    String.format("Occupancy: %.2f%% (%d/%d)",
-                            occupancy, currentOccupancy, capacity));
+                    String.format("%.1f%%", occupancy));
 
             lowStockLabel.setText(
-                    "Low-Stock Items: " + lowStockItems.size());
+                    String.valueOf(lowStockItems.size()));
 
-            // Display low-stock item details
+            // Update progress bar
+            int progress = (int) Math.round(occupancy);
+            progress = Math.max(0, Math.min(100, progress));
+
+            occupancyBar.setValue(progress);
+            occupancyBar.setString(progress + "%");
+
+            occupancyBar.setForeground(
+                    progress >= 90 ? RED :
+                    progress >= 70 ? ORANGE : GREEN);
+
+            // Update low-stock alerts
             lowStockArea.setText("");
 
             if (lowStockItems.isEmpty()) {
 
-                lowStockArea.setText("No low-stock items.");
+                lowStockArea.setText(
+                        "All stocked! No low-stock items.");
+
+                lowStockArea.setBackground(
+                        new Color(225, 245, 230));
+
+                lowStockArea.setForeground(
+                        new Color(35, 115, 65));
 
             } else {
+
+                lowStockArea.setBackground(
+                        new Color(255, 240, 220));
+
+                lowStockArea.setForeground(
+                        new Color(155, 75, 30));
+
+                lowStockArea.append(
+                        "WARNING: Some items need restocking.\n\n");
 
                 for (ResourceItem item : lowStockItems) {
 
@@ -176,7 +282,8 @@ public class DashboardPanel extends JPanel {
 
             JOptionPane.showMessageDialog(
                     this,
-                    "Unable to refresh dashboard: " + ex.getMessage(),
+                    "Unable to refresh dashboard: "
+                            + ex.getMessage(),
                     "Dashboard Error",
                     JOptionPane.ERROR_MESSAGE);
         }
