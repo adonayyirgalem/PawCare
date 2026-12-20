@@ -5,9 +5,12 @@ import pawcare.manager.*;
 import pawcare.ui.PawCareGUI;
 
 import javax.swing.SwingUtilities;
+import javax.swing.UIManager;
 
 public class Main {
     public static void main(String[] args) {
+        applyNimbusLookAndFeel();
+
         // 1. Initialize SQLite tables
         DatabaseManager.initializeDatabase();
 
@@ -39,5 +42,18 @@ public class Main {
                 reportGenerator
             );
         });
+    }
+
+    private static void applyNimbusLookAndFeel() {
+        try {
+            for (UIManager.LookAndFeelInfo info : UIManager.getInstalledLookAndFeels()) {
+                if ("Nimbus".equals(info.getName())) {
+                    UIManager.setLookAndFeel(info.getClassName());
+                    return;
+                }
+            }
+        } catch (Exception ignored) {
+            // Keep the platform default Look and Feel when Nimbus is unavailable.
+        }
     }
 }

@@ -7,6 +7,7 @@ import pawcare.manager.*;
 import javax.swing.*;
 import java.awt.*;
 import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 
 public class MedicalPanel extends JPanel {
 
@@ -141,8 +142,12 @@ public class MedicalPanel extends JPanel {
             return;
         }
 
+        String species = selectedAnimal instanceof Dog ? "Dog"
+                : (selectedAnimal instanceof Cat ? "Cat"
+                : selectedAnimal.getClass().getSimpleName());
+
         animalSummary.setText(
-                "Species: " + selectedAnimal.getSpecies()
+                "Species: " + species
                 + " | Breed: " + selectedAnimal.getBreed()
                 + " | Health Status: " + selectedAnimal.getHealthStatus()
         );
@@ -192,7 +197,7 @@ public class MedicalPanel extends JPanel {
             LocalDate date;
             try {
                 date = LocalDate.parse(dateText);
-            } catch (Exception ex) {
+            } catch (DateTimeParseException ex) {
                 JOptionPane.showMessageDialog(this,
                         "Invalid date format. Please use YYYY-MM-DD.",
                         "Invalid Date",

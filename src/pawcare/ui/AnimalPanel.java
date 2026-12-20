@@ -1,6 +1,5 @@
 package pawcare.ui;
 
-import pawcare.db.DatabaseManager;
 import pawcare.manager.AnimalRegistry;
 import pawcare.manager.InventoryManager;
 import pawcare.model.Animal;
@@ -332,6 +331,15 @@ public class AnimalPanel extends JPanel {
             boolean registered = animalRegistry.registerAnimal(animal);
 
             if (registered) {
+                idField.setText("");
+                nameField.setText("");
+                ageField.setText("");
+                breedField.setText("");
+                healthField.setText("");
+                locationField.setText("");
+                specialBox.setSelected(false);
+                availableBox.setSelected(true);
+
                 if (inventoryManager != null) {
                     inventoryManager.setCurrentOccupancy(
                             animalRegistry.countByAvailability(true));
@@ -399,8 +407,16 @@ public class AnimalPanel extends JPanel {
             return;
         }
 
-        animal.setHealthStatus(newHealth);
-        DatabaseManager.saveAnimal(animal);
+        boolean updated = animalRegistry.updateHealthStatus(id, newHealth);
+
+        if (!updated) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Unable to update health status.",
+                    "Update Failed",
+                    JOptionPane.ERROR_MESSAGE);
+            return;
+        }
 
         refreshTable();
 

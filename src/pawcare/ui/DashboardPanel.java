@@ -23,6 +23,7 @@ public class DashboardPanel extends JPanel {
     private JTextArea lowStockArea;
     private JProgressBar occupancyBar;
     private JButton refreshButton;
+    private JButton viewReportButton;
 
     // Dashboard colors
     private final Color BLUE = new Color(55, 125, 190);
@@ -151,19 +152,57 @@ public class DashboardPanel extends JPanel {
 
         add(centerPanel, BorderLayout.CENTER);
 
-        // Refresh button
+        // Action buttons
         refreshButton = new JButton("Refresh");
         refreshButton.setFont(
                 new Font("Arial", Font.BOLD, 13));
         refreshButton.addActionListener(e -> refreshData());
 
+        viewReportButton = new JButton("View Full Report");
+        viewReportButton.setFont(
+                new Font("Arial", Font.BOLD, 13));
+        viewReportButton.addActionListener(e -> showFullReport());
+
         JPanel buttonPanel = new JPanel();
         buttonPanel.setBackground(LIGHT_BACKGROUND);
         buttonPanel.add(refreshButton);
+        buttonPanel.add(viewReportButton);
 
         add(buttonPanel, BorderLayout.SOUTH);
 
         refreshData();
+    }
+
+    private void showFullReport() {
+        try {
+            JTextArea reportArea = new JTextArea(
+                    reportGenerator.generateFullReport());
+            reportArea.setEditable(false);
+            reportArea.setLineWrap(true);
+            reportArea.setWrapStyleWord(true);
+            reportArea.setFont(
+                    new Font("Monospaced", Font.PLAIN, 12));
+            reportArea.setCaretPosition(0);
+
+            JScrollPane reportScrollPane =
+                    new JScrollPane(reportArea);
+            reportScrollPane.setPreferredSize(
+                    new Dimension(700, 450));
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    reportScrollPane,
+                    "Full Shelter Report",
+                    JOptionPane.INFORMATION_MESSAGE);
+
+        } catch (Exception ex) {
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Unable to generate report: " + ex.getMessage(),
+                    "Report Error",
+                    JOptionPane.ERROR_MESSAGE);
+        }
     }
 
     // Creates a bordered statistic card

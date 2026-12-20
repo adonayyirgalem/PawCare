@@ -61,6 +61,10 @@ public class ResourcePanel extends JPanel {
                         Component component = super.getTableCellRendererComponent(
                                 table, value, isSelected, hasFocus, row, column);
 
+                        if (component instanceof JComponent) {
+                            ((JComponent) component).setOpaque(true);
+                        }
+
                         String status = table.getValueAt(row, 5).toString();
 
                         if (!isSelected) {

@@ -33,6 +33,21 @@ public class AnimalRegistry {
         return true;
     }
 
+    public boolean updateHealthStatus(int animalId, String newHealthStatus) {
+        if (newHealthStatus == null || newHealthStatus.trim().isEmpty()) {
+            return false;
+        }
+
+        Animal animal = animalById.get(animalId);
+        if (animal == null) {
+            return false;
+        }
+
+        animal.setHealthStatus(newHealthStatus.trim());
+        DatabaseManager.saveAnimal(animal);
+        return true;
+    }
+
     public boolean addMedicalRecord(int animalId, MedicalRecord record) {
         Animal animal = animalById.get(animalId);
         if (animal == null || record == null) {

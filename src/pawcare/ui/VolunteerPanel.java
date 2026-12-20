@@ -9,6 +9,8 @@ import javax.swing.table.DefaultTableModel;
 import javax.swing.table.DefaultTableCellRenderer;
 import java.awt.*;
 import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
+import java.util.List;
 
 public class VolunteerPanel extends JPanel {
 
@@ -64,7 +66,10 @@ public class VolunteerPanel extends JPanel {
         JPanel taskPanel = new JPanel(new BorderLayout(5, 5));
 
         taskTableModel = new DefaultTableModel(
-                new String[]{"Task ID", "Task", "Volunteer", "Status"},
+                new String[]{
+                        "Task ID", "Description", "Volunteer ID",
+                        "Scheduled Date", "Status"
+                },
                 0
         ) {
             @Override
@@ -98,6 +103,10 @@ public class VolunteerPanel extends JPanel {
                                         row,
                                         column
                                 );
+
+                        if (component instanceof JComponent) {
+                            ((JComponent) component).setOpaque(true);
+                        }
 
                         if (!isSelected) {
 
@@ -258,7 +267,17 @@ public class VolunteerPanel extends JPanel {
 
             try {
 
-                volunteerManager.removeVolunteer(volunteerId);
+                boolean deleted =
+                        volunteerManager.removeVolunteer(volunteerId);
+
+                if (!deleted) {
+                    JOptionPane.showMessageDialog(
+                            this,
+                            "Unable to delete volunteer " + volunteerId + ".",
+                            "Delete Failed",
+                            JOptionPane.ERROR_MESSAGE);
+                    return;
+                }
 
                 refreshTables();
 
@@ -283,16 +302,14 @@ public class VolunteerPanel extends JPanel {
         JTextField taskIdField = new JTextField();
         JTextField descriptionField = new JTextField();
         JTextField volunteerIdField = new JTextField();
-        JTextField scheduledDateField = new JTextField(LocalDate.now().toString());
-
-        // Automatically fill today's date
-        JTextField dateField =
+        JTextField scheduledDateField =
                 new JTextField(LocalDate.now().toString());
 
         Object[] fields = {
-                "Task ID:", taskId,
-                "Task Name:", taskName,
-                "Volunteer ID:", volunteerId
+                "Task ID:", taskIdField,
+                "Description:", descriptionField,
+                "Volunteer ID (optional):", volunteerIdField,
+                "Scheduled Date (YYYY-MM-DD):", scheduledDateField
         };
 
         int result = JOptionPane.showConfirmDialog(
@@ -302,33 +319,150 @@ public class VolunteerPanel extends JPanel {
                 JOptionPane.OK_CANCEL_OPTION
         );
 
-        if (result == JOptionPane.OK_OPTION) {
+        if (result != JOptionPane.OK_OPTION) {
+            return;
+        }
 
-            try {
+        try {
 
-                // Adapt this constructor to your ShelterTask class
-                ShelterTask task = new ShelterTask(
-                        taskId.getText().trim(),
-                        taskName.getText().trim(),
-                        volunteerId.getText().trim(), null
-                );
+            LocalDate scheduledDate =
+                    LocalDate.parse(scheduledDateField.getText().trim());
 
-                // Replace with your actual manager method
-                volunteerManager.addTask(task);
+            String volunteerId = volunteerIdField.getText().trim();
+            if (volunteerId.isEmpty()) {
+                volunteerId = null;
+            }
 
-                refreshTables();
+            ShelterTask task = new ShelterTask(
+                    taskIdField.getText().trim(),
+                    volunteerId,
+                    descriptionField.getText().trim(),
+                    scheduledDate
+            );
 
+            boolean added = volunteerManager.addTask(task);
+
+            if (!added) {
                 JOptionPane.showMessageDialog(
                         this,
-                        "Task added successfully!"
-                );
+                        "Unable to add task. Check the task ID and volunteer ID.",
+                        "Add Task Failed",
+                        JOptionPane.ERROR_MESSAGE);
+                return;
+            }
 
-            } catch (Exception ex) {
+            taskIdField.setText("");
+            descriptionField.setText("");
+            volunteerIdField.setText("");
+            scheduledDateField.setText(LocalDate.now().toString());
 
-                JOptionPane.showMessageDialog(this,
-                        "Error: " + ex.getMessage());
+            refreshTables();
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Task added successfully!"
+            );
+
+        } catch (DateTimeParseException ex) {
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Invalid date format. Please use YYYY-MM-DD.",
+                    "Invalid Date",
+                    JOptionPane.ERROR_MESSAGE);
+
+        } catch (IllegalArgumentException ex) {
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Error: " + ex.getMessage(),
+                    "Invalid Input",
+                    JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    // REASSIGN TASK
+    private void reassignTask() {
+
+        int selectedRow = taskTable.getSelectedRow();
+
+        if (selectedRow == -1) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Please select a task to reassign."
+            );
+            return;
+        }
+
+        selectedRow = taskTable.convertRowIndexToModel(selectedRow);
+
+        String taskId = taskTableModel.getValueAt(
+                selectedRow, 0
+        ).toString();
+
+        List<Volunteer> volunteers =
+                volunteerManager.getAllVolunteers();
+
+        if (volunteers.isEmpty()) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Register a volunteer before reassigning a task.",
+                    "No Volunteers",
+                    JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        String[] volunteerIds = new String[volunteers.size()];
+        String[] choices = new String[volunteers.size()];
+
+        for (int i = 0; i < volunteers.size(); i++) {
+            Volunteer volunteer = volunteers.get(i);
+            volunteerIds[i] = volunteer.getVolunteerId();
+            choices[i] = volunteer.getVolunteerId()
+                    + " - " + volunteer.getName();
+        }
+
+        String selected = (String) JOptionPane.showInputDialog(
+                this,
+                "Select the new volunteer for task " + taskId + ":",
+                "Reassign Task",
+                JOptionPane.QUESTION_MESSAGE,
+                null,
+                choices,
+                choices[0]
+        );
+
+        if (selected == null) {
+            return;
+        }
+
+        String newVolunteerId = null;
+
+        for (int i = 0; i < choices.length; i++) {
+            if (choices[i].equals(selected)) {
+                newVolunteerId = volunteerIds[i];
+                break;
             }
         }
+
+        boolean assigned =
+                volunteerManager.assignTask(taskId, newVolunteerId);
+
+        if (!assigned) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Unable to reassign task " + taskId + ".",
+                    "Reassignment Failed",
+                    JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+
+        refreshTables();
+
+        JOptionPane.showMessageDialog(
+                this,
+                "Task reassigned successfully!"
+        );
     }
 
     // COMPLETE TASK
@@ -350,10 +484,20 @@ public class VolunteerPanel extends JPanel {
                 selectedRow, 0
         ).toString();
 
-        // Replace with your actual manager method
-        volunteerManager.markTaskCompleted(taskId);
+        boolean completed =
+                volunteerManager.markTaskCompleted(taskId);
 
-            refreshTables();
+        if (!completed) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Unable to mark task " + taskId
+                            + " as completed. It may already be completed.",
+                    "Update Failed",
+                    JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+
+        refreshTables();
 
         JOptionPane.showMessageDialog(this,
                 "Task marked as completed!");
@@ -389,10 +533,17 @@ public class VolunteerPanel extends JPanel {
 
             taskTableModel.addRow(new Object[]{
                     t.getTaskId(),
-                    t.getTaskId(),
-                    t.getVolunteerId(),
+                    t.getDescription(),
+                    t.getVolunteerId() == null
+                            ? "Unassigned" : t.getVolunteerId(),
+                    t.getScheduledDate(),
                     t.getStatus()
             });
         }
+    }
+
+    // Allows PawCareGUI to refresh this panel with the rest of the dashboard.
+    public void refreshData() {
+        refreshTables();
     }
 }

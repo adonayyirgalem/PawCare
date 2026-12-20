@@ -3,31 +3,60 @@
 **CS 2010: Object Oriented Programming — Group 5 (Department of Biotechnology, Shaggar Institute of Technology)**
 
 ## About the Project
-Animal rescue organizations play a vital role in protecting abandoned, stray, and neglected animals. However, managing rescued animals, maintaining medical records, coordinating volunteers, and processing adoption applications becomes error-prone when handled through manual logs or disconnected spreadsheets.
 
-**PawCare** is a Java desktop application designed to centralize shelter operations from initial rescue through medical care and final adoption. The project applies core object-oriented programming (OOP) principles alongside Java collections (`HashMap` and `ArrayList`), SQLite persistence, and a Java Swing graphical interface.
+Animal rescue organizations must coordinate rescue intake, medical care, volunteer work, adoption requests, shelter capacity, and supplies. Manual logs and disconnected spreadsheets make those workflows slow and error-prone.
+
+**PawCare** is a finished Java desktop application that centralizes shelter operations from rescue through adoption. It combines an object-oriented domain model, `HashMap`/`ArrayList` collections, SQLite persistence, a Java Swing desktop interface, and the Nimbus Look & Feel.
 
 ---
 
-## Current Project Status
+## Final Release Features
 
-### Implemented
-- **Core OOP Domain Hierarchy (`pawcare.model`):**
-  - Abstract `Animal` base class encapsulating shared attributes and medical history (`ArrayList<MedicalRecord>`), extended by `Dog` and `Cat` with overridden species behaviors.
-  - `Adoptable` interface defining adoption availability checks, updates, and status display.
-  - `MedicalRecord` with constructor validation and chronological history retrieval (`getLatestMedicalRecord()`).
-  - `Adopter` and `AdoptionApplication` (`PENDING`, `APPROVED`, `REJECTED`) with double-adoption prevention tied to `Adoptable`.
-- **Registry & Collections (`pawcare.manager`):**
-  - `AnimalRegistry` combining `HashMap<Integer, Animal>` for $O(1)$ ID lookup with `ArrayList<Animal>` for ordered listings, case-insensitive name search, and availability counts.
-- **Database Foundation (`pawcare.db`):**
-  - `DatabaseManager` configured with `sqlite-jdbc` (`data/pawcare.db`), foreign key enforcement, and automatic table creation (`animals`, `medical_records`, `adopters`, `adoption_applications`, `volunteers`, `shelter_tasks`, `resources`).
-- **Console Verification:**
-  - `Main` and `PawCareDemo` demonstrating polymorphic animal behavior, registry queries, medical record tracking, and adoption approval workflows.
+### Desktop Application (`pawcare.Main`)
 
-### In Progress (Next Sprint)
-- **Persistence Integration:** Connecting managers to `DatabaseManager` CRUD operations so records persist across sessions.
-- **Remaining Domain Modules:** `Volunteer` / `ShelterTask` (`VolunteerManager`), shelter capacity & low-stock alerts (`InventoryManager`), adopter preference matching (`AdoptionManager`), and summary metrics (`ReportGenerator`).
-- **Desktop GUI (`pawcare.ui`):** Java Swing tabbed interface (`PawCareGUI`) replacing console-only interaction.
+PawCare opens a six-tab Swing window:
+
+| Tab | What it does |
+| :--- | :--- |
+| **Dashboard** | Shows rescued, available, adopted, and pending totals; shelter occupancy progress; low-stock alerts; and a **View Full Report** dialog. |
+| **Animals** | Registers, searches, reviews, edits health status, and deletes animals; keeps shelter occupancy in sync. |
+| **Medical** | Selects an animal, shows its summary and history, records vaccination/diagnosis/treatment with a validated `YYYY-MM-DD` date, and clears the form after saving. |
+| **Adoptions** | Registers adopters, matches them against preferred species and maximum age, submits applications, and approves/rejects them with confirmation dialogs. |
+| **Volunteers** | Registers and deletes volunteers, adds shelter tasks with scheduled dates, filters pending tasks, marks tasks complete, and reassigns tasks. |
+| **Resources** | Add/update/remove shelter resources with validation, low-stock row highlighting, delete confirmation, and live occupancy/stock indicators. |
+
+The dashboard and resource views show **low-stock alerts** using each item's minimum threshold. Adoption matching compares adopter preferences with animal species and age, and approval automatically marks the animal as unavailable. `ReportGenerator.generateFullReport()` produces a complete shelter report with animal, adoption, occupancy, and low-stock sections.
+
+### SQLite Persistence (`data/pawcare.db`)
+
+`DatabaseManager` creates and manages all **7 tables**:
+
+1. `animals`
+2. `medical_records`
+3. `adopters`
+4. `adoption_applications`
+5. `volunteers`
+6. `shelter_tasks`
+7. `resources`
+
+All UI mutations pass through the managers before reaching `DatabaseManager`, so changes survive application restarts. The database file is generated automatically and is ignored by Git.
+
+### Console Verification
+
+- `pawcare.PawCareDemo` demonstrates polymorphic animal behavior, registry searches, medical records, and the adoption workflow.
+- `pawcare.InventoryTest` verifies shelter capacity and resource/low-stock behavior.
+
+---
+
+## OOP Concepts
+
+- **Encapsulation:** Private fields with validated constructors, getters, and setters protect domain state.
+- **Inheritance:** Abstract `Animal` is extended by `Dog` and `Cat`, each providing species-specific behavior.
+- **Polymorphism:** Overridden methods such as feeding and species behavior are invoked through the `Animal` base type.
+- **Abstraction:** `Animal` and the `Adoptable` interface define shared contracts while hiding implementation details.
+- **Association and Composition:** Animals own medical histories; adopters submit applications; applications reference animals; volunteers own shelter tasks.
+- **Collections:** `HashMap<Integer, Animal>` and `HashMap<String, ...>` provide fast ID lookups; `ArrayList<...>` preserves ordered lists for animals, records, applications, tasks, and resources.
+- **Layered design:** `model` holds domain state, `manager` coordinates business rules, `db` handles SQLite CRUD, and `ui` renders the Swing interface.
 
 ---
 
@@ -36,15 +65,105 @@ Animal rescue organizations play a vital role in protecting abandoned, stray, an
 ```text
 PawCare/
 ├── .vscode/
-│   └── settings.json          # Configures src/ source path and lib/*.jar classpath
+│   └── settings.json                 # VS Code source path, output path, and lib/*.jar classpath
 ├── lib/
-│   └── sqlite-jdbc-3.54.1.0.jar
-├── data/                      # Local SQLite database (pawcare.db, ignored by Git)
+│   └── sqlite-jdbc-3.54.1.0.jar      # SQLite JDBC driver
+├── data/
+│   └── pawcare.db                    # Generated local database (ignored by Git)
+├── ReadMe.md
 └── src/
     └── pawcare/
-        ├── Main.java
-        ├── PawCareDemo.java
-        ├── model/             # Animal, Dog, Cat, Adoptable, MedicalRecord, Adopter, AdoptionApplication, ...
-        ├── manager/           # AnimalRegistry, AdoptionManager, VolunteerManager, InventoryManager, ReportGenerator
-        ├── db/                # DatabaseManager (SQLite connection & schema initialization)
-        └── ui/                # Java Swing panels and main window (in progress)
+        ├── Main.java                 # Nimbus setup, manager loading, GUI launch
+        ├── PawCareDemo.java           # Console domain demo
+        ├── InventoryTest.java         # Console inventory verification
+        ├── db/
+        │   └── DatabaseManager.java   # Schema creation and SQLite CRUD
+        ├── manager/
+        │   ├── AnimalRegistry.java
+        │   ├── AdoptionManager.java
+        │   ├── VolunteerManager.java
+        │   ├── InventoryManager.java
+        │   └── ReportGenerator.java
+        ├── model/
+        │   ├── Animal.java
+        │   ├── Dog.java
+        │   ├── Cat.java
+        │   ├── Adoptable.java
+        │   ├── MedicalRecord.java
+        │   ├── Adopter.java
+        │   ├── AdoptionApplication.java
+        │   ├── Volunteer.java
+        │   ├── ShelterTask.java
+        │   └── ResourceItem.java
+        └── ui/
+            ├── PawCareGUI.java
+            ├── DashboardPanel.java
+            ├── AnimalPanel.java
+            ├── MedicalPanel.java
+            ├── AdoptionPanel.java
+            ├── AdoptionPanelTest.java
+            ├── VolunteerPanel.java
+            └── ResourcePanel.java
+```
+
+---
+
+## Setup and Running in VS Code
+
+1. Install a JDK (Java 11 or newer; verified with JDK 25) and the **Extension Pack for Java**.
+2. Open the `PawCare` folder in VS Code.
+3. Keep the provided `.vscode/settings.json`:
+   - `"java.project.sourcePaths": ["src"]`
+   - `"java.project.outputPath": "bin"`
+   - `"java.project.referencedLibraries": ["lib/**/*.jar"]`
+4. Open `src/pawcare/Main.java` and use the **Run** button above `main`, or run this from the VS Code terminal.
+
+**Windows PowerShell:**
+
+```powershell
+$sources = Get-ChildItem -Recurse src -Filter *.java | ForEach-Object { $_.FullName }
+javac -cp "lib\sqlite-jdbc-3.54.1.0.jar" -d bin $sources
+
+java -cp "bin;lib\sqlite-jdbc-3.54.1.0.jar" pawcare.Main
+java -cp "bin;lib\sqlite-jdbc-3.54.1.0.jar" pawcare.PawCareDemo
+java -cp "bin;lib\sqlite-jdbc-3.54.1.0.jar" pawcare.InventoryTest
+```
+
+**macOS / Linux:**
+
+```bash
+javac -cp "lib/sqlite-jdbc-3.54.1.0.jar" -d bin $(find src -name '*.java')
+
+java -cp "bin:lib/sqlite-jdbc-3.54.1.0.jar" pawcare.Main
+java -cp "bin:lib/sqlite-jdbc-3.54.1.0.jar" pawcare.PawCareDemo
+java -cp "bin:lib/sqlite-jdbc-3.54.1.0.jar" pawcare.InventoryTest
+```
+
+`data/pawcare.db` is created on first launch. To keep the repository clean, run from a temporary working directory when testing. On newer JDKs, add `--enable-native-access=ALL-UNNAMED` before `-cp` if the SQLite driver reports a native-access warning.
+
+---
+
+## Tools and Technologies
+
+| Technology | Purpose |
+| :--- | :--- |
+| **Java SE** | Core programming language and `java.time` date validation |
+| **Java Swing** | Desktop GUI, tabbed panels, tables, dialogs, and progress bar |
+| **Nimbus Look & Feel** | Consistent cross-platform desktop theme |
+| **SQLite** | Lightweight relational persistence in `data/pawcare.db` |
+| **sqlite-jdbc 3.54.1.0** | Java-to-SQLite driver |
+| **HashMap and ArrayList** | In-memory indexing and ordered record collections |
+| **VS Code + Java Extension Pack** | Editing, classpath management, and running the app |
+| **Git and GitHub** | Version control and team collaboration |
+
+---
+
+## Group 5 Members
+
+| Member | Main contribution |
+| :--- | :--- |
+| **Adonay Yirgalem** | Project integration, SQLite persistence wiring, core domain classes, demos, and verification |
+| **Firaol** | Dashboard design and main GUI integration |
+| **Rediet** | Animal management and resource/inventory panels |
+| **Yanet** | Medical records and volunteer/task panels |
+| **Kiya** | Adoption workflow, preference matching, and shelter reporting |
