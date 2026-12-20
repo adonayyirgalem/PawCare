@@ -3,6 +3,8 @@ package pawcare.manager;
 
 import pawcare.model.*;
 import java.util.ArrayList;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 
 public class ReportGenerator {
 
@@ -105,7 +107,7 @@ public class ReportGenerator {
 
         ArrayList<ResourceItem> lowStockItems = getLowStockItems();
 
-        if (lowStockItems.isEmpty()) {
+        if (lowStockItems == null || lowStockItems.isEmpty()) {
             report.append("No low-stock items.");
         } else {
             for (ResourceItem item : lowStockItems) {
@@ -123,12 +125,25 @@ public class ReportGenerator {
 
     // 13. Generate complete shelter report
     public String generateFullReport() {
-        return generateAnimalReport()
+
+        String reportDate = LocalDate.now().format(
+                DateTimeFormatter.ofPattern("dd MMMM yyyy")
+        );
+
+        return "========================================\n"
+                + "          PAWCARE SHELTER REPORT\n"
+                + "========================================\n"
+                + "Generated on: " + reportDate
+                + "\n"
+                + generateAnimalReport()
                 + "\n"
                 + generateAdoptionReport()
                 + "\n"
                 + generateOccupancyReport()
                 + "\n"
-                + generateLowStockReport();
+                + generateLowStockReport()
+                + "\n\n========================================\n"
+                + "             END OF REPORT\n"
+                + "========================================";
     }
 }

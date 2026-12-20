@@ -7,6 +7,7 @@ import pawcare.model.*;
 
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
+import javax.swing.table.TableColumnModel;
 import java.awt.*;
 import java.util.List;
 
@@ -112,11 +113,14 @@ public class AdoptionPanel extends JPanel {
         form.add(registerButton);
 
         adopterModel = new DefaultTableModel(
-            new String[]{"Adopter ID", "Name", "Email",
-                         "Phone", "Address", "Species", "Max Age"}, 0
+            new String[]{
+                "Adopter ID", "Name", "Email",
+                "Phone", "Address", "Species", "Max Age"
+            }, 0
         );
 
         adopterTable = new JTable(adopterModel);
+        adopterTable.setAutoResizeMode(JTable.AUTO_RESIZE_ALL_COLUMNS);
 
         panel.add(form, BorderLayout.NORTH);
         panel.add(new JScrollPane(adopterTable), BorderLayout.CENTER);
@@ -238,14 +242,18 @@ public class AdoptionPanel extends JPanel {
         controls.add(submitButton);
 
         animalModel = new DefaultTableModel(
-            new String[]{"Animal ID", "Name", "Species",
-                         "Age", "Breed"}, 0
+            new String[]{
+                "Animal ID", "Name", "Species", "Age", "Breed"
+            }, 0
         );
 
         animalTable = new JTable(animalModel);
         animalTable.setSelectionMode(
             ListSelectionModel.SINGLE_SELECTION
         );
+
+        animalTable.setAutoResizeMode(JTable.AUTO_RESIZE_ALL_COLUMNS);
+        setColumnWidths(animalTable, new int[]{80, 130, 100, 60, 130});
 
         panel.add(controls, BorderLayout.NORTH);
         panel.add(new JScrollPane(animalTable), BorderLayout.CENTER);
@@ -272,6 +280,16 @@ public class AdoptionPanel extends JPanel {
             );
 
         animalModel.setRowCount(0);
+
+        if (matches == null || matches.isEmpty()) {
+            JOptionPane.showMessageDialog(
+                this,
+                "No matching animals found for this adopter.",
+                "No Matches",
+                JOptionPane.INFORMATION_MESSAGE
+            );
+            return;
+        }
 
         for (Animal animal : matches) {
 
@@ -323,7 +341,6 @@ public class AdoptionPanel extends JPanel {
         int modelRow = animalTable.convertRowIndexToModel(row);
         int animalId = (Integer) animalModel.getValueAt(modelRow, 0);
 
-        // Confirm the animal still exists in the registry.
         if (animalRegistry.findById(animalId) == null) {
             JOptionPane.showMessageDialog(
                 this,
@@ -369,11 +386,17 @@ public class AdoptionPanel extends JPanel {
         panel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
 
         applicationModel = new DefaultTableModel(
-            new String[]{"Application ID", "Adopter",
-                         "Animal", "Date", "Status"}, 0
+            new String[]{
+                "Application ID", "Adopter", "Animal", "Date", "Status"
+            }, 0
         );
 
         applicationTable = new JTable(applicationModel);
+        applicationTable.setAutoResizeMode(JTable.AUTO_RESIZE_ALL_COLUMNS);
+        setColumnWidths(
+            applicationTable,
+            new int[]{110, 150, 150, 110, 100}
+        );
 
         JPanel buttons = new JPanel(new FlowLayout());
 
@@ -403,6 +426,19 @@ public class AdoptionPanel extends JPanel {
             return;
         }
 
+        int choice = JOptionPane.showConfirmDialog(
+            this,
+            "Are you sure you want to approve this application?\n"
+            + "The animal will be marked as adopted.",
+            "Confirm Adoption",
+            JOptionPane.YES_NO_OPTION,
+            JOptionPane.WARNING_MESSAGE
+        );
+
+        if (choice != JOptionPane.YES_OPTION) {
+            return;
+        }
+
         boolean approved = adoptionManager.approveApplication(id);
 
         if (approved) {
@@ -425,6 +461,18 @@ public class AdoptionPanel extends JPanel {
         String id = getSelectedApplicationId();
 
         if (id == null) {
+            return;
+        }
+
+        int choice = JOptionPane.showConfirmDialog(
+            this,
+            "Are you sure you want to reject this application?",
+            "Confirm Rejection",
+            JOptionPane.YES_NO_OPTION,
+            JOptionPane.WARNING_MESSAGE
+        );
+
+        if (choice != JOptionPane.YES_OPTION) {
             return;
         }
 
@@ -469,7 +517,6 @@ public class AdoptionPanel extends JPanel {
 
     public void refreshData() {
 
-        // Refresh adopter table and selection list
         if (adopterModel != null) {
 
             adopterModel.setRowCount(0);
@@ -492,7 +539,6 @@ public class AdoptionPanel extends JPanel {
             }
         }
 
-        // Refresh application table
         if (applicationModel != null) {
 
             applicationModel.setRowCount(0);
@@ -500,12 +546,16 @@ public class AdoptionPanel extends JPanel {
             for (AdoptionApplication application :
                     adoptionManager.getAllApplications()) {
 
+                String status = String.valueOf(
+                    application.getStatus()
+                ).toUpperCase();
+
                 applicationModel.addRow(new Object[]{
                     application.getApplicationId(),
                     application.getAdopter().getName(),
                     application.getAnimal().getName(),
                     application.getApplicationDate(),
-                    application.getStatus()
+                    status
                 });
             }
         }
@@ -514,6 +564,17 @@ public class AdoptionPanel extends JPanel {
     // ==========================================
     // 6. HELPER METHODS
     // ==========================================
+
+    private void setColumnWidths(JTable table, int[] widths) {
+
+        TableColumnModel columns = table.getColumnModel();
+
+        for (int i = 0; i < widths.length
+                && i < columns.getColumnCount(); i++) {
+
+            columns.getColumn(i).setPreferredWidth(widths[i]);
+        }
+    }
 
     private String getSpecies(Animal animal) {
 
