@@ -49,6 +49,31 @@ public class ResourcePanel extends JPanel {
         resourceTable.setSelectionMode(
                 ListSelectionModel.SINGLE_SELECTION);
 
+        resourceTable.setDefaultRenderer(
+                Object.class,
+                new javax.swing.table.DefaultTableCellRenderer() {
+                    @Override
+                    public Component getTableCellRendererComponent(
+                            JTable table, Object value,
+                            boolean isSelected, boolean hasFocus,
+                            int row, int column) {
+
+                        Component component = super.getTableCellRendererComponent(
+                                table, value, isSelected, hasFocus, row, column);
+
+                        String status = table.getValueAt(row, 5).toString();
+
+                        if (!isSelected) {
+                            if (status.equals("Low Stock")) {
+                                component.setBackground(new Color(255, 220, 220));
+                            } else {
+                                component.setBackground(Color.WHITE);
+                            }
+                        }
+
+                        return component;
+                    }
+                });
         add(new JScrollPane(resourceTable), BorderLayout.CENTER);
 
         JPanel buttonPanel = new JPanel(
@@ -166,6 +191,12 @@ public class ResourcePanel extends JPanel {
                     this, "Please fill in all fields.");
             return;
         }
+        if (quantityField.getText().trim().isEmpty()
+                || thresholdField.getText().trim().isEmpty()) {
+            JOptionPane.showMessageDialog(
+                    this, "Quantity and threshold cannot be empty.");
+            return;
+        }
 
         try {
             int quantity = Integer.parseInt(
@@ -173,6 +204,15 @@ public class ResourcePanel extends JPanel {
 
             int threshold = Integer.parseInt(
                     thresholdField.getText().trim());
+
+            if (quantity < 0 || threshold < 0) {
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Quantity and threshold cannot be negative.",
+                        "Invalid Input",
+                        JOptionPane.WARNING_MESSAGE);
+                return;
+            }
 
             if (inventoryManager.findItem(id) != null) {
                 JOptionPane.showMessageDialog(
@@ -210,8 +250,14 @@ public class ResourcePanel extends JPanel {
         String itemId = tableModel.getValueAt(
                 selectedRow, 0).toString();
 
+        int currentQuantity = (int) tableModel.getValueAt(
+                selectedRow, 3);
+
         String input = JOptionPane.showInputDialog(
-                this, "Enter the new quantity:");
+                this,
+                "Current quantity: " + currentQuantity
+                        + "\nEnter the new quantity:",
+                currentQuantity);
 
         if (input == null) {
             return;
