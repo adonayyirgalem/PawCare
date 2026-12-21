@@ -5,7 +5,6 @@ import pawcare.manager.ReportGenerator;
 import pawcare.model.ResourceItem;
 
 import javax.swing.*;
-import javax.swing.border.*;
 import java.awt.*;
 import java.util.ArrayList;
 
@@ -247,11 +246,6 @@ public class DashboardPanel extends JPanel {
             int available = reportGenerator.getAvailableAnimals();
             int adopted = reportGenerator.getAdoptedAnimals();
             int pending = reportGenerator.getPendingApplications();
-
-            int currentOccupancy =
-                    reportGenerator.getCurrentOccupancy();
-
-            int capacity = reportGenerator.getShelterCapacity();
 
             double occupancy =
                     reportGenerator.getOccupancyPercentage();

@@ -20,7 +20,6 @@ public class PawCareGUI extends JFrame {
     private AdoptionManager adoptionManager;
     private VolunteerManager volunteerManager;
     private InventoryManager inventoryManager;
-    private ReportGenerator reportGenerator;
 
     // GUI panels
     private DashboardPanel dashboardPanel;
@@ -46,7 +45,6 @@ public class PawCareGUI extends JFrame {
         this.adoptionManager = adoptionManager;
         this.volunteerManager = volunteerManager;
         this.inventoryManager = inventoryManager;
-        this.reportGenerator = reportGenerator;
 
         setTitle("PawCare - Animal Rescue & Shelter Management");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);

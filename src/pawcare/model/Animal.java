@@ -98,6 +98,11 @@ public abstract class Animal {
         return history.toString();
     }
 
+    @Override
+    public String toString() {
+        return id + " - " + name + " (" + getClass().getSimpleName() + ")";
+    }
+
     public String displayInfo() {
         return "ID: " + id + " | Name: " + name
                 + " | Age: " + age + " | Gender: " + gender
