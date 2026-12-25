@@ -1,6 +1,7 @@
 
 package pawcare.model;
 
+/** A rescued dog; extends {@link Animal} with training status and implements {@link Adoptable}. */
 public class Dog extends Animal implements Adoptable {
     private boolean trained;
     private boolean availableForAdoption;

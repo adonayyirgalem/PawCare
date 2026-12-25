@@ -7,6 +7,7 @@ import java.util.List;
 import pawcare.model.*;
 import pawcare.manager.*;
 
+/** Console demonstration of polymorphic animal behavior, medical records, and the adoption workflow. */
 public class PawCareDemo {
     public static void main(String[] args) {
         AnimalRegistry registry = new AnimalRegistry();

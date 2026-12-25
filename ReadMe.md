@@ -158,6 +158,13 @@ java -cp "bin:lib/sqlite-jdbc-3.54.1.0.jar" pawcare.InventoryTest
 
 ---
 
+## Third-Party Libraries & Acknowledgments
+
+- **Xerial SQLite JDBC Driver (`sqlite-jdbc-3.54.1.0.jar`)** — provides Java-to-SQLite connectivity for `DatabaseManager` and all database-backed CRUD operations. It is open-source software released under the **Apache License 2.0** (https://github.com/xerial/sqlite-jdbc).
+- **Java Swing and Nimbus Look & Feel** (Java SE standard library) — provide the desktop window, tabbed panels, tables, dialogs, progress bar, and cross-platform Nimbus theme; no external UI library is required.
+
+---
+
 ## Group 5 Members
 
 | Member | Main contribution |

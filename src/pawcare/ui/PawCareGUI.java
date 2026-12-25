@@ -11,6 +11,7 @@ import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import java.awt.*;
 
+/** Main application window; wires the shared managers into six Swing tab panels and refreshes them on tab changes. */
 public class PawCareGUI extends JFrame {
 
     private JTabbedPane tabbedPane;
@@ -143,14 +144,14 @@ public class PawCareGUI extends JFrame {
         return resourcePanel;
     }
 
-    // Refreshes the dashboard when requested
+    /** Refreshes the dashboard's metrics and alerts. */
     public void refreshDashboard() {
         if (dashboardPanel != null) {
             dashboardPanel.refreshData();
         }
     }
 
-    // Refreshes all connected panels
+    /** Synchronizes occupancy and refreshes every tab panel. */
     public void refreshAllPanels() {
 
         if (inventoryManager != null && animalRegistry != null) {

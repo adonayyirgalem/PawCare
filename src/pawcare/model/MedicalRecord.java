@@ -2,6 +2,7 @@ package pawcare.model;
 
 import java.time.LocalDate;
 
+/** Immutable record of a vaccination, diagnosis, treatment, and appointment date. */
 public class MedicalRecord {
 
     private String vaccination;

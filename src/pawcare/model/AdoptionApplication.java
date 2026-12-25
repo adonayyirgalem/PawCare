@@ -1,6 +1,7 @@
 package pawcare.model;
 import java.time.LocalDate;
 
+/** Associates an {@link Adopter} with an {@link Animal} and tracks the application lifecycle. */
 public class AdoptionApplication {
 
     public enum Status {
@@ -68,6 +69,7 @@ public class AdoptionApplication {
         this.status = status;
     }
 
+    /** Approves a pending application and marks the animal unavailable; rejects it if the animal is taken. */
     public void approveApplication() {
         if (this.status != Status.PENDING) {
             return;
@@ -84,6 +86,7 @@ public class AdoptionApplication {
         }
     }
 
+    /** Rejects a pending application, leaving the animal's availability unchanged. */
     public void rejectApplication() {
         if (this.status != Status.PENDING) {
             return;

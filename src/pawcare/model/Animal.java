@@ -2,6 +2,7 @@ package pawcare.model;
 
 import java.util.ArrayList;
 
+/** Abstract base class for rescued animals; owns shared identity, health, and medical history state. */
 public abstract class Animal {
     private int id;
     private String name;
@@ -64,6 +65,7 @@ public abstract class Animal {
         this.rescueLocation = rescueLocation;
     }
 
+    /** Appends a non-null medical record to this animal's history. */
     public void addMedicalRecord(MedicalRecord record) {
         if (record == null) {
             throw new IllegalArgumentException("Medical record cannot be null.");
@@ -75,6 +77,7 @@ public abstract class Animal {
         return medicalRecords;
     }
 
+    /** Returns the most recently added medical record, or {@code null} if none exist. */
     public MedicalRecord getLatestMedicalRecord() {
         if (medicalRecords.isEmpty()) {
             return null;
@@ -82,6 +85,7 @@ public abstract class Animal {
         return medicalRecords.get(medicalRecords.size() - 1);
     }
 
+    /** Formats this animal's complete medical history for display. */
     public String viewMedicalHistory() {
         StringBuilder history = new StringBuilder();
         history.append("Medical History of ").append(name)

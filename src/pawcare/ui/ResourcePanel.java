@@ -9,6 +9,7 @@ import javax.swing.table.DefaultTableModel;
 import java.awt.*;
 import java.util.ArrayList;
 
+/** Swing view for adding, updating, and removing shelter resources with low-stock row highlighting. */
 public class ResourcePanel extends JPanel {
 
     private InventoryManager inventoryManager;
@@ -49,6 +50,7 @@ public class ResourcePanel extends JPanel {
         resourceTable.setSelectionMode(
                 ListSelectionModel.SINGLE_SELECTION);
 
+        // Custom renderer highlights low-stock rows unless the row is selected.
         resourceTable.setDefaultRenderer(
                 Object.class,
                 new javax.swing.table.DefaultTableCellRenderer() {
@@ -103,6 +105,7 @@ public class ResourcePanel extends JPanel {
         refreshTable();
     }
 
+    /** Repopulates the resource table and refreshes occupancy and low-stock labels. */
     public void refreshTable() {
         tableModel.setRowCount(0);
 
@@ -128,10 +131,12 @@ public class ResourcePanel extends JPanel {
         updateInformation();
     }
 
+    /** Refreshes the table and status labels when PawCareGUI switches tabs. */
     public void refreshData() {
         refreshTable();
     }
 
+    /** Updates the occupancy indicator and the list of low-stock item names. */
     private void updateInformation() {
         occupancyLabel.setText(
                 "Shelter Occupancy: "
@@ -163,6 +168,7 @@ public class ResourcePanel extends JPanel {
         }
     }
 
+    /** Prompts for a new validated resource item and adds it to inventory. */
     private void addItem() {
         JTextField idField = new JTextField();
         JTextField nameField = new JTextField();
@@ -242,6 +248,7 @@ public class ResourcePanel extends JPanel {
         }
     }
 
+    /** Prompts for a non-negative quantity for the selected resource item. */
     private void updateQuantity() {
         int selectedRow = resourceTable.getSelectedRow();
 
@@ -288,6 +295,7 @@ public class ResourcePanel extends JPanel {
         }
     }
 
+    /** Removes the selected resource item after confirmation. */
     private void removeItem() {
         int selectedRow = resourceTable.getSelectedRow();
 

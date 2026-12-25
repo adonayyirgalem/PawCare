@@ -7,6 +7,7 @@ import pawcare.ui.PawCareGUI;
 import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
 
+/** Application entry point: applies the Nimbus Look & Feel, loads persisted data, and launches the GUI. */
 public class Main {
     public static void main(String[] args) {
         applyNimbusLookAndFeel();
@@ -44,8 +45,10 @@ public class Main {
         });
     }
 
+    /** Selects the Nimbus Look & Feel when available, otherwise keeps the platform default. */
     private static void applyNimbusLookAndFeel() {
         try {
+            // Look up Nimbus by display name instead of hard-coding its platform-specific class name.
             for (UIManager.LookAndFeelInfo info : UIManager.getInstalledLookAndFeels()) {
                 if ("Nimbus".equals(info.getName())) {
                     UIManager.setLookAndFeel(info.getClassName());

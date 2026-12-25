@@ -4,6 +4,7 @@ package pawcare;
 import pawcare.model.ResourceItem;
 import pawcare.manager.InventoryManager;
 
+/** Console verification of resource inventory, low-stock alerts, and shelter capacity limits. */
 public class InventoryTest {
 
     public static void main(String[] args) {

@@ -1,6 +1,7 @@
 
 package pawcare.model;
 
+/** Shelter supply item with quantity and minimum-threshold low-stock tracking. */
 public class ResourceItem {
 
     private String itemId;
@@ -62,6 +63,7 @@ public class ResourceItem {
         this.minThreshold = minThreshold;
     }
 
+    /** Returns {@code true} when quantity has reached or fallen below the minimum threshold. */
     public boolean isLowStock() {
         return quantity <= minThreshold;
     }

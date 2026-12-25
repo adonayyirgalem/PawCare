@@ -11,6 +11,7 @@ import javax.swing.table.TableColumnModel;
 import java.awt.*;
 import java.util.List;
 
+/** Swing view for adopter registration, preference-based matching, and application approval/rejection. */
 public class AdoptionPanel extends JPanel {
 
     private final AdoptionManager adoptionManager;
@@ -128,6 +129,7 @@ public class AdoptionPanel extends JPanel {
         return panel;
     }
 
+    /** Registers an adopter with the selected species and maximum-age preferences. */
     private void registerAdopter() {
 
         try {
@@ -261,6 +263,7 @@ public class AdoptionPanel extends JPanel {
         return panel;
     }
 
+    /** Lists available animals matching the selected adopter's preferences. */
     private void findMatchingAnimals() {
 
         AdopterOption selected =
@@ -312,6 +315,7 @@ public class AdoptionPanel extends JPanel {
     // 3. SUBMIT APPLICATION
     // ==========================================
 
+    /** Submits an adoption application for the selected adopter and animal. */
     private void submitApplication() {
 
         AdopterOption selected =
@@ -418,6 +422,7 @@ public class AdoptionPanel extends JPanel {
         return panel;
     }
 
+    /** Approves the selected pending application after confirmation, marking its animal adopted. */
     private void approveApplication() {
 
         String id = getSelectedApplicationId();
@@ -456,6 +461,7 @@ public class AdoptionPanel extends JPanel {
         refreshData();
     }
 
+    /** Rejects the selected pending application after confirmation. */
     private void rejectApplication() {
 
         String id = getSelectedApplicationId();
@@ -515,6 +521,7 @@ public class AdoptionPanel extends JPanel {
     // 5. REFRESH DATA
     // ==========================================
 
+    /** Refreshes the adopter table, adopter combo box, and application table from the managers. */
     public void refreshData() {
 
         if (adopterModel != null) {
@@ -589,6 +596,7 @@ public class AdoptionPanel extends JPanel {
         return "Other";
     }
 
+    /** Combo-box wrapper whose label displays an adopter's ID and name. */
     private static class AdopterOption {
 
         private final Adopter adopter;

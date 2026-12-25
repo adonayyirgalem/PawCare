@@ -12,6 +12,7 @@ import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.List;
 
+/** Swing view for volunteer registration and shelter task management (filtering, assignment, completion). */
 public class VolunteerPanel extends JPanel {
 
     private VolunteerManager volunteerManager;
@@ -80,7 +81,7 @@ public class VolunteerPanel extends JPanel {
 
         taskTable = new JTable(taskTableModel);
 
-        // Highlight task status
+        // Custom renderer color-codes the Status column (Completed vs. Pending).
         taskTable.getColumnModel()
                 .getColumn(4)
                 .setCellRenderer(new DefaultTableCellRenderer() {
@@ -180,7 +181,7 @@ public class VolunteerPanel extends JPanel {
         refreshTables();
     }
 
-    // REGISTER VOLUNTEER
+    /** Prompts for a new volunteer's details and registers them. */
     private void registerVolunteer() {
 
         JTextField id = new JTextField();
@@ -235,7 +236,7 @@ public class VolunteerPanel extends JPanel {
         }
     }
 
-    // DELETE VOLUNTEER
+    /** Deletes the selected volunteer after confirmation. */
     private void deleteVolunteer() {
 
         int selectedRow = volunteerTable.getSelectedRow();
@@ -296,7 +297,7 @@ public class VolunteerPanel extends JPanel {
         }
     }
 
-    // ADD TASK
+    /** Prompts for a dated shelter task and adds it for an optional volunteer ID. */
     private void addTask() {
 
         JTextField taskIdField = new JTextField();
@@ -381,7 +382,7 @@ public class VolunteerPanel extends JPanel {
         }
     }
 
-    // REASSIGN TASK
+    /** Reassigns the selected task to a registered volunteer chosen from a dialog. */
     private void reassignTask() {
 
         int selectedRow = taskTable.getSelectedRow();
@@ -465,7 +466,7 @@ public class VolunteerPanel extends JPanel {
         );
     }
 
-    // COMPLETE TASK
+    /** Marks the selected task as completed. */
     private void completeTask() {
 
         int selectedRow = taskTable.getSelectedRow();
@@ -503,12 +504,12 @@ public class VolunteerPanel extends JPanel {
                 "Task marked as completed!");
     }
 
+    /** Repopulates both tables, applying the pending-task filter when selected. */
     private void refreshTables() {
 
         volunteerTableModel.setRowCount(0);
         taskTableModel.setRowCount(0);
 
-        // Replace these methods with your manager's actual methods
         for (Volunteer v : volunteerManager.getAllVolunteers()) {
 
             volunteerTableModel.addRow(new Object[]{
@@ -542,7 +543,7 @@ public class VolunteerPanel extends JPanel {
         }
     }
 
-    // Allows PawCareGUI to refresh this panel with the rest of the dashboard.
+    /** Refreshes both tables when PawCareGUI switches tabs. */
     public void refreshData() {
         refreshTables();
     }

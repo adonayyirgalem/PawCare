@@ -7,10 +7,17 @@ import pawcare.model.Volunteer;
 import java.util.ArrayList;
 import java.util.HashMap;
 
+/**
+ * Coordinates volunteers and their shelter tasks, persisting changes to SQLite.
+ *
+ * <p>Maintains volunteers in an ID-keyed map and tasks in an ordered list, validating
+ * volunteer references when tasks are added or reassigned.
+ */
 public class VolunteerManager {
     private final HashMap<String, Volunteer> volunteers = new HashMap<>();
     private final ArrayList<ShelterTask> tasks = new ArrayList<>();
 
+    /** Rebuilds the volunteer and task collections from the SQLite database. */
     public void loadFromDatabase() {
         volunteers.clear();
         tasks.clear();
@@ -20,6 +27,7 @@ public class VolunteerManager {
         tasks.addAll(DatabaseManager.loadAllTasks());
     }
 
+    /** Registers a new volunteer with a unique, non-blank ID and persists it. */
     public boolean registerVolunteer(Volunteer volunteer) {
         if (volunteer == null || volunteer.getVolunteerId() == null
                 || volunteer.getVolunteerId().isBlank()) {
@@ -33,10 +41,12 @@ public class VolunteerManager {
         return true;
     }
 
+    /** Finds a volunteer by ID, or {@code null} if absent. */
     public Volunteer findVolunteerById(String volunteerId) {
         return volunteers.get(volunteerId);
     }
 
+    /** Removes a volunteer from memory and the database by ID. */
     public boolean removeVolunteer(String volunteerId) {
         boolean removed = volunteers.remove(volunteerId) != null;
         if (removed) {
@@ -45,10 +55,12 @@ public class VolunteerManager {
         return removed;
     }
 
+    /** Returns a copy of all registered volunteers. */
     public ArrayList<Volunteer> getAllVolunteers() {
         return new ArrayList<>(volunteers.values());
     }
 
+    /** Adds a new task with a unique ID and a valid volunteer reference, then persists it. */
     public boolean addTask(ShelterTask task) {
         if (task == null || findTaskById(task.getTaskId()) != null) {
             return false;
@@ -62,6 +74,7 @@ public class VolunteerManager {
         return true;
     }
 
+    /** Finds a task by ID, or {@code null} if absent. */
     public ShelterTask findTaskById(String taskId) {
         for (ShelterTask task : tasks) {
             if (task.getTaskId().equals(taskId)) {
@@ -71,6 +84,7 @@ public class VolunteerManager {
         return null;
     }
 
+    /** Reassigns an existing task to a registered volunteer and persists it. */
     public boolean assignTask(String taskId, String volunteerId) {
         ShelterTask task = findTaskById(taskId);
         if (task == null || !volunteers.containsKey(volunteerId)) {
@@ -81,6 +95,7 @@ public class VolunteerManager {
         return true;
     }
 
+    /** Marks a pending task complete and persists the change. */
     public boolean completeTask(String taskId) {
         ShelterTask task = findTaskById(taskId);
         if (task == null || task.isCompleted()) {
@@ -91,10 +106,12 @@ public class VolunteerManager {
         return true;
     }
 
+    /** Returns a copy of all shelter tasks. */
     public ArrayList<ShelterTask> getAllTasks() {
         return new ArrayList<>(tasks);
     }
 
+    /** Returns all tasks assigned to the given volunteer ID. */
     public ArrayList<ShelterTask> getTasksByVolunteer(String volunteerId) {
         ArrayList<ShelterTask> result = new ArrayList<>();
         for (ShelterTask task : tasks) {
@@ -105,6 +122,7 @@ public class VolunteerManager {
         return result;
     }
 
+    /** Returns all tasks that are not yet completed. */
     public ArrayList<ShelterTask> getPendingTasks() {
         ArrayList<ShelterTask> pending = new ArrayList<>();
         for (ShelterTask task : tasks) {
@@ -115,6 +133,7 @@ public class VolunteerManager {
         return pending;
     }
 
+    /** Alias for {@link #completeTask(String)} used by the task panel. */
     public boolean markTaskCompleted(String taskId) {
         return completeTask(taskId);
     }

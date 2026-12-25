@@ -1,5 +1,6 @@
 package pawcare.model;
 
+/** Value object describing a prospective adopter and their species/age preferences. */
 public class Adopter {
 
     private String adopterId;
@@ -8,7 +9,7 @@ public class Adopter {
     private String phoneNumber;
     private String address;
 
-    // New adoption preference fields
+    // Adoption preferences used for animal matching
     private String preferredSpecies;
     private int preferredAgeMax;
 
@@ -78,6 +79,7 @@ public class Adopter {
         return preferredAgeMax;
     }
 
+    /** Sets the maximum acceptable animal age; {@code Integer.MAX_VALUE} means no age limit. */
     public void setPreferredAgeMax(int preferredAgeMax) {
         if (preferredAgeMax < 0) {
             throw new IllegalArgumentException(

@@ -2,6 +2,7 @@ package pawcare.model;
 
 import java.time.LocalDate;
 
+/** A dated shelter duty assigned to a volunteer, with completion status. */
 public class ShelterTask {
     private String taskId;
     private String volunteerId;
@@ -75,6 +76,7 @@ public class ShelterTask {
         this.completed = completed;
     }
 
+    /** Marks this shelter task as completed. */
     public void markCompleted() {
         this.completed = true;
     }
@@ -88,6 +90,7 @@ public class ShelterTask {
                 + " | Status: " + (completed ? "Completed" : "Pending");
     }
 
+    /** Returns the display label for the task's completion state. */
     public String getStatus() {
         return completed ? "Completed" : "Pending";
     }

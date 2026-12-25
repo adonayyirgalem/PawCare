@@ -7,6 +7,7 @@ import pawcare.model.*;
 
 import javax.swing.*;
 
+/** Standalone Swing harness for previewing {@link AdoptionPanel} with sample animals. */
 public class AdoptionPanelTest {
 
     public static void main(String[] args) {

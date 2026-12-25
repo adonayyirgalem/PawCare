@@ -1,5 +1,6 @@
 package pawcare.model;
 
+/** Value object describing a shelter volunteer and their contact, skills, and availability details. */
 public class Volunteer {
 
     private String volunteerId;

@@ -6,6 +6,12 @@ import java.util.ArrayList;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 
+/**
+ * Aggregates shelter metrics from the managers and formats human-readable reports.
+ *
+ * <p>A read-only reporting facade over {@link AnimalRegistry}, {@link AdoptionManager},
+ * and {@link InventoryManager}, used by the dashboard and the full-report dialog.
+ */
 public class ReportGenerator {
 
     private final AnimalRegistry animalRegistry;
@@ -28,37 +34,37 @@ public class ReportGenerator {
         this.inventoryManager = inventoryManager;
     }
 
-    // 1. Total number of rescued animals
+    /** Returns the total number of rescued animals on record. */
     public int getTotalRescuedAnimals() {
         return animalRegistry.getAllAnimals().size();
     }
 
-    // 2. Available animals
+    /** Returns the number of animals currently available for adoption. */
     public int getAvailableAnimals() {
         return animalRegistry.countByAvailability(true);
     }
 
-    // 3. Adopted or unavailable animals
+    /** Returns the number of adopted or otherwise unavailable animals. */
     public int getAdoptedAnimals() {
         return animalRegistry.countByAvailability(false);
     }
 
-    // 4. Pending adoption applications
+    /** Returns the number of adoption applications awaiting a decision. */
     public int getPendingApplications() {
         return adoptionManager.getPendingApplicationCount();
     }
 
-    // 5. Current shelter occupancy
+    /** Returns the current shelter occupancy count. */
     public int getCurrentOccupancy() {
         return inventoryManager.getCurrentOccupancy();
     }
 
-    // 6. Shelter capacity
+    /** Returns the shelter's maximum capacity. */
     public int getShelterCapacity() {
         return inventoryManager.getShelterCapacity();
     }
 
-    // 7. Shelter occupancy percentage
+    /** Returns occupancy as a percentage of capacity (0 when capacity is not positive). */
     public double getOccupancyPercentage() {
         int capacity = getShelterCapacity();
 
@@ -69,12 +75,12 @@ public class ReportGenerator {
         return (getCurrentOccupancy() * 100.0) / capacity;
     }
 
-    // 8. Low-stock inventory items
+    /** Returns the resource items currently at or below their minimum threshold. */
     public ArrayList<ResourceItem> getLowStockItems() {
         return inventoryManager.getLowStockItems();
     }
 
-    // 9. Generate animal summary
+    /** Formats a summary of rescued, available, and adopted animals. */
     public String generateAnimalReport() {
         return "\n===== ANIMAL REPORT =====\n"
                 + "Total rescued animals: " + getTotalRescuedAnimals()
@@ -82,7 +88,7 @@ public class ReportGenerator {
                 + "\nAdopted/unavailable animals: " + getAdoptedAnimals();
     }
 
-    // 10. Generate adoption summary
+    /** Formats a summary of total and pending adoption applications. */
     public String generateAdoptionReport() {
         return "\n===== ADOPTION REPORT =====\n"
                 + "Total applications: "
@@ -90,7 +96,7 @@ public class ReportGenerator {
                 + "\nPending applications: " + getPendingApplications();
     }
 
-    // 11. Generate shelter occupancy summary
+    /** Formats a summary of shelter occupancy and capacity. */
     public String generateOccupancyReport() {
         return "\n===== SHELTER OCCUPANCY REPORT =====\n"
                 + "Current occupancy: " + getCurrentOccupancy()
@@ -99,7 +105,7 @@ public class ReportGenerator {
                 + String.format("%.2f%%", getOccupancyPercentage());
     }
 
-    // 12. Generate low-stock summary
+    /** Formats a list of low-stock resource items. */
     public String generateLowStockReport() {
         StringBuilder report = new StringBuilder();
 
@@ -123,7 +129,7 @@ public class ReportGenerator {
         return report.toString();
     }
 
-    // 13. Generate complete shelter report
+    /** Combines all report sections with a generation date into one shelter report. */
     public String generateFullReport() {
 
         String reportDate = LocalDate.now().format(

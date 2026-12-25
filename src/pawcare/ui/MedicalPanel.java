@@ -9,6 +9,7 @@ import java.awt.*;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 
+/** Swing view for inspecting an animal's medical history and recording new medical visits. */
 public class MedicalPanel extends JPanel {
 
     private AnimalRegistry animalRegistry;
@@ -105,6 +106,7 @@ public class MedicalPanel extends JPanel {
         refreshData();
     }
 
+    /** Reloads the animal dropdown and medical history, keeping the current selection when possible. */
     public void refreshData() {
         Animal selectedAnimal = (Animal) animalDropdown.getSelectedItem();
         Integer selectedId = (selectedAnimal == null) ? null : selectedAnimal.getId();
@@ -131,7 +133,7 @@ public class MedicalPanel extends JPanel {
         }
     }
 
-    // Display selected animal information
+    /** Updates the summary label with the selected animal's species, breed, and health status. */
     private void updateAnimalSummary() {
 
         Animal selectedAnimal =
@@ -153,6 +155,7 @@ public class MedicalPanel extends JPanel {
         );
     }
 
+    /** Displays the selected animal's medical history. */
     private void viewHistory() {
 
         Animal selectedAnimal =
@@ -171,6 +174,7 @@ public class MedicalPanel extends JPanel {
         );
     }
 
+    /** Validates and saves a new medical record for the selected animal, then clears the form. */
     private void addMedicalRecord() {
 
         Animal selectedAnimal =

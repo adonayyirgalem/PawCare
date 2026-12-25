@@ -7,6 +7,12 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 
+/**
+ * Coordinates adopters, adoption applications, and preference-based animal matching.
+ *
+ * <p>Owns the adopter and application collections, enforces approval/rejection rules,
+ * and keeps application status and animal availability in sync with SQLite.
+ */
 public class AdoptionManager {
     private final HashMap<String, Adopter> adopters = new HashMap<>();
     private final ArrayList<AdoptionApplication> applications = new ArrayList<>();
@@ -19,6 +25,7 @@ public class AdoptionManager {
         this.animalRegistry = animalRegistry;
     }
 
+    /** Rebuilds adopter and application collections from the SQLite database. */
     public void loadFromDatabase() {
         adopters.clear();
         applications.clear();
@@ -30,6 +37,7 @@ public class AdoptionManager {
         );
     }
 
+    /** Registers a new adopter with a unique, non-blank ID and persists it. */
     public boolean registerAdopter(Adopter adopter) {
         if (adopter == null || adopter.getAdopterId() == null
                 || adopter.getAdopterId().trim().isEmpty()) {
@@ -43,14 +51,17 @@ public class AdoptionManager {
         return true;
     }
 
+    /** Finds an adopter by ID, or {@code null} if absent. */
     public Adopter findAdopter(String adopterId) {
         return adopters.get(adopterId);
     }
 
+    /** Returns a copy of all registered adopters. */
     public ArrayList<Adopter> getAllAdopters() {
         return new ArrayList<>(adopters.values());
     }
 
+    /** Creates and persists a pending application for an available animal. */
     public AdoptionApplication createApplication(
             String applicationId, String adopterId, int animalId) {
         Adopter adopter = adopters.get(adopterId);
@@ -79,6 +90,7 @@ public class AdoptionManager {
         return application;
     }
 
+    /** Approves a pending application and marks the animal unavailable in memory and SQLite. */
     public boolean approveApplication(String applicationId) {
         AdoptionApplication application = findApplication(applicationId);
         if (application == null
@@ -101,6 +113,7 @@ public class AdoptionManager {
         return false;
     }
 
+    /** Rejects a pending application and persists the new status. */
     public boolean rejectApplication(String applicationId) {
         AdoptionApplication application = findApplication(applicationId);
         if (application == null
@@ -116,6 +129,7 @@ public class AdoptionManager {
         return false;
     }
 
+    /** Finds an application by ID, or {@code null} if absent. */
     public AdoptionApplication findApplication(String applicationId) {
         for (AdoptionApplication application : applications) {
             if (application.getApplicationId().equals(applicationId)) {
@@ -125,10 +139,12 @@ public class AdoptionManager {
         return null;
     }
 
+    /** Returns a copy of all adoption applications. */
     public ArrayList<AdoptionApplication> getAllApplications() {
         return new ArrayList<>(applications);
     }
 
+    /** Lists available animals matching an adopter's species and maximum-age preferences. */
     public List<Animal> findMatchingAnimals(String adopterId) {
         Adopter adopter = adopters.get(adopterId);
         ArrayList<Animal> matches = new ArrayList<>();
@@ -136,6 +152,7 @@ public class AdoptionManager {
             return matches;
         }
 
+        // Preference matching: "Any" accepts Dog or Cat, and the age limit applies to all matches.
         String preferredSpecies = adopter.getPreferredSpecies();
         for (Animal animal : animalRegistry.getAllAnimals()) {
             if (!(animal instanceof Adoptable)) continue;
@@ -155,6 +172,7 @@ public class AdoptionManager {
         return matches;
     }
 
+    /** Counts applications still awaiting approval or rejection. */
     public int getPendingApplicationCount() {
         int count = 0;
         for (AdoptionApplication application : applications) {

@@ -12,6 +12,7 @@ import javax.swing.table.DefaultTableModel;
 import java.awt.*;
 import java.util.List;
 
+/** Swing view for registering, searching, editing health status, and deleting rescued animals. */
 public class AnimalPanel extends JPanel {
 
     private AnimalRegistry animalRegistry;
@@ -125,6 +126,7 @@ public class AnimalPanel extends JPanel {
         refreshTable();
     }
 
+    /** Repopulates the table with all registered animals. */
     private void refreshTable() {
 
         tableModel.setRowCount(0);
@@ -136,10 +138,12 @@ public class AnimalPanel extends JPanel {
         }
     }
 
+    /** Refreshes the table when PawCareGUI switches tabs. */
     public void refreshData() {
         refreshTable();
     }
 
+    /** Filters the table by exact (case-insensitive) animal name. */
     private void searchAnimals() {
 
         String name = searchField.getText().trim();
@@ -166,6 +170,7 @@ public class AnimalPanel extends JPanel {
         }
     }
 
+    /** Appends one row, showing species-specific attributes and adoption status. */
     private void addAnimalToTable(Animal animal) {
 
         String type = "";
@@ -207,6 +212,7 @@ public class AnimalPanel extends JPanel {
         tableModel.addRow(row);
     }
 
+    /** Prompts for a new animal's details and registers it while respecting shelter capacity. */
     private void registerAnimal() {
 
         JTextField idField = new JTextField();
@@ -367,6 +373,7 @@ public class AnimalPanel extends JPanel {
         }
     }
 
+    /** Prompts for and persists a new health status for the selected animal. */
     private void editAnimalHealth() {
         int selectedRow = animalTable.getSelectedRow();
 
@@ -425,6 +432,7 @@ public class AnimalPanel extends JPanel {
                 "Animal health status updated successfully!");
     }
 
+    /** Deletes the selected animal after confirmation and updates shelter occupancy. */
     private void deleteAnimal() {
 
         int selectedRow = animalTable.getSelectedRow();

@@ -9,10 +9,20 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * SQLite persistence layer for PawCare, using the Xerial {@code sqlite-jdbc} driver.
+ *
+ * <p>Manages a 7-table relational schema ({@code animals}, {@code medical_records},
+ * {@code adopters}, {@code adoption_applications}, {@code volunteers},
+ * {@code shelter_tasks}, and {@code resources}) in {@code data/pawcare.db}.
+ * Every connection enables {@code PRAGMA foreign_keys = ON} so SQLite enforces
+ * the declared foreign keys and cascading deletes.
+ */
 public class DatabaseManager {
     private static final String DB_FOLDER = "data";
     private static final String DB_URL = "jdbc:sqlite:" + DB_FOLDER + "/pawcare.db";
 
+    /** Opens a connection to {@code data/pawcare.db} with foreign-key enforcement enabled. */
     public static Connection getConnection() throws SQLException {
         File folder = new File(DB_FOLDER);
         if (!folder.exists()) {
@@ -20,11 +30,13 @@ public class DatabaseManager {
         }
         Connection conn = DriverManager.getConnection(DB_URL);
         try (Statement stmt = conn.createStatement()) {
+            // SQLite defaults foreign keys to OFF; enable them on every connection.
             stmt.execute("PRAGMA foreign_keys = ON;");
         }
         return conn;
     }
 
+    /** Creates all seven schema tables if they do not already exist. */
     public static void initializeDatabase() {
         String[] tableStatements = {
             """
@@ -117,7 +129,9 @@ public class DatabaseManager {
 
     // ==================== ANIMALS & MEDICAL RECORDS ====================
 
+    /** Inserts or replaces an animal and its species-specific attributes by ID. */
     public static void saveAnimal(Animal animal) {
+        // INSERT OR REPLACE upserts by primary key; declared foreign keys are enforced via PRAGMA.
         String sql = """
             INSERT OR REPLACE INTO animals
             (id, species, name, age, breed, gender, rescue_location, health_status, available_for_adoption, trained, indoor)
@@ -127,6 +141,7 @@ public class DatabaseManager {
         boolean isDog = animal instanceof Dog;
         String species = isDog ? "Dog" : (animal instanceof Cat ? "Cat" : "Other");
         boolean available = (animal instanceof Adoptable) && ((Adoptable) animal).isAvailableForAdoption();
+        // Species-specific columns stay NULL for the other species.
         Integer trained = isDog ? (((Dog) animal).isTrained() ? 1 : 0) : null;
         Integer indoor = (animal instanceof Cat) ? (((Cat) animal).isIndoor() ? 1 : 0) : null;
 
@@ -149,6 +164,7 @@ public class DatabaseManager {
         }
     }
 
+    /** Updates the adoption-availability flag for a single animal. */
     public static void updateAnimalAvailability(int animalId, boolean available) {
         String sql = "UPDATE animals SET available_for_adoption = ? WHERE id = ?;";
         try (Connection conn = getConnection();
@@ -161,6 +177,7 @@ public class DatabaseManager {
         }
     }
 
+    /** Deletes an animal; cascading deletes remove its medical records. */
     public static void deleteAnimal(int animalId) {
         String sql = "DELETE FROM animals WHERE id = ?;";
         try (Connection conn = getConnection();
@@ -172,6 +189,7 @@ public class DatabaseManager {
         }
     }
 
+    /** Saves a medical record linked to the given animal ID. */
     public static void saveMedicalRecord(int animalId, MedicalRecord record) {
         String sql = """
             INSERT INTO medical_records (animal_id, vaccination, diagnosis, treatment, appointment_date)
@@ -190,6 +208,7 @@ public class DatabaseManager {
         }
     }
 
+    /** Loads all animals and attaches each one's medical records in record order. */
     public static List<Animal> loadAllAnimals() {
         List<Animal> animals = new ArrayList<>();
         String animalSql = "SELECT * FROM animals;";
@@ -242,6 +261,7 @@ public class DatabaseManager {
 
     // ==================== ADOPTERS & APPLICATIONS ====================
 
+    /** Inserts or replaces an adopter and their adoption preferences by ID. */
     public static void saveAdopter(Adopter adopter) {
         String sql = """
             INSERT OR REPLACE INTO adopters
@@ -263,6 +283,7 @@ public class DatabaseManager {
         }
     }
 
+    /** Loads all registered adopters, including their species and age preferences. */
     public static List<Adopter> loadAllAdopters() {
         List<Adopter> adopters = new ArrayList<>();
         String sql = "SELECT * FROM adopters;";
@@ -289,6 +310,7 @@ public class DatabaseManager {
         return adopters;
     }
 
+    /** Inserts or replaces an adoption application by application ID. */
     public static void saveApplication(AdoptionApplication app) {
         String sql = """
             INSERT OR REPLACE INTO adoption_applications
@@ -308,6 +330,7 @@ public class DatabaseManager {
         }
     }
 
+    /** Updates the status of a stored adoption application. */
     public static void updateApplicationStatus(String applicationId, AdoptionApplication.Status status) {
         String sql = "UPDATE adoption_applications SET status = ? WHERE application_id = ?;";
         try (Connection conn = getConnection();
@@ -320,6 +343,7 @@ public class DatabaseManager {
         }
     }
 
+    /** Reconstructs applications by resolving their adopter and animal foreign keys via ID maps. */
     public static List<AdoptionApplication> loadAllApplications(
             Map<String, Adopter> adoptersById, Map<Integer, Animal> animalsById) {
         List<AdoptionApplication> apps = new ArrayList<>();
@@ -354,6 +378,7 @@ public class DatabaseManager {
 
     // ==================== VOLUNTEERS & TASKS ====================
 
+    /** Inserts or replaces a volunteer by volunteer ID. */
     public static void saveVolunteer(Volunteer v) {
         String sql = """
             INSERT OR REPLACE INTO volunteers (volunteer_id, name, phone, skills, availability)
@@ -372,6 +397,7 @@ public class DatabaseManager {
         }
     }
 
+    /** Deletes a volunteer by ID (foreign keys prevent deletion while tasks still reference them). */
     public static void deleteVolunteer(String volunteerId) {
         String sql = "DELETE FROM volunteers WHERE volunteer_id = ?;";
         try (Connection conn = getConnection();
@@ -383,6 +409,7 @@ public class DatabaseManager {
         }
     }
 
+    /** Loads all registered volunteers. */
     public static List<Volunteer> loadAllVolunteers() {
         List<Volunteer> list = new ArrayList<>();
         String sql = "SELECT * FROM volunteers;";
@@ -404,6 +431,7 @@ public class DatabaseManager {
         return list;
     }
 
+    /** Inserts or replaces a shelter task by task ID. */
     public static void saveTask(ShelterTask task) {
         String sql = """
             INSERT OR REPLACE INTO shelter_tasks (task_id, volunteer_id, description, scheduled_date, completed)
@@ -422,6 +450,7 @@ public class DatabaseManager {
         }
     }
 
+    /** Loads all shelter tasks, including unassigned and completed ones. */
     public static List<ShelterTask> loadAllTasks() {
         List<ShelterTask> list = new ArrayList<>();
         String sql = "SELECT * FROM shelter_tasks;";
@@ -445,6 +474,7 @@ public class DatabaseManager {
 
     // ==================== RESOURCES ====================
 
+    /** Inserts or replaces a resource item by item ID. */
     public static void saveResourceItem(ResourceItem item) {
         String sql = """
             INSERT OR REPLACE INTO resources (item_id, name, category, quantity, min_threshold)
@@ -463,6 +493,7 @@ public class DatabaseManager {
         }
     }
 
+    /** Deletes a resource item by item ID. */
     public static void deleteResourceItem(String itemId) {
         String sql = "DELETE FROM resources WHERE item_id = ?;";
         try (Connection conn = getConnection();
@@ -474,6 +505,7 @@ public class DatabaseManager {
         }
     }
 
+    /** Loads all shelter resource items. */
     public static List<ResourceItem> loadAllResources() {
         List<ResourceItem> list = new ArrayList<>();
         String sql = "SELECT * FROM resources;";
