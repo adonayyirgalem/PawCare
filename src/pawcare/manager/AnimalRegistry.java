@@ -3,12 +3,15 @@ package pawcare.manager;
 import pawcare.db.DatabaseManager;
 import pawcare.model.Adoptable;
 import pawcare.model.Animal;
+import pawcare.model.Cat;
+import pawcare.model.Dog;
 import pawcare.model.MedicalRecord;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.TreeMap;
 
 /**
  * In-memory registry of rescued animals indexed by ID, backed by SQLite persistence.
@@ -28,6 +31,23 @@ public class AnimalRegistry {
             animalById.put(animal.getId(), animal);
             animalList.add(animal);
         }
+    }
+
+    /**
+     * Generates the next numeric animal ID as {@code max(existing IDs) + 1},
+     * starting at 1 and never colliding with an existing ID.
+     */
+    public int generateNextAnimalId() {
+        int next = 1;
+        for (int id : animalById.keySet()) {
+            if (id >= next) {
+                next = id + 1;
+            }
+        }
+        while (animalById.containsKey(next)) {
+            next++;
+        }
+        return next;
     }
 
     /** Registers a new animal with a unique ID and persists it. */
@@ -105,6 +125,54 @@ public class AnimalRegistry {
             }
         }
         return matchingAnimals;
+    }
+
+    /**
+     * Searches registered animals by case-insensitive name substring and inclusive
+     * age bounds in total months. Null query or bounds mean "no constraint".
+     */
+    public List<Animal> searchAnimals(
+            String nameQuery, Integer minAgeMonths, Integer maxAgeMonths) {
+        List<Animal> matches = new ArrayList<>();
+        String query = nameQuery == null ? null : nameQuery.trim().toLowerCase();
+        for (Animal animal : animalList) {
+            if (query != null && !query.isEmpty()
+                    && (animal.getName() == null
+                        || !animal.getName().toLowerCase().contains(query))) {
+                continue;
+            }
+            if (minAgeMonths != null && animal.getAgeInMonths() < minAgeMonths) {
+                continue;
+            }
+            if (maxAgeMonths != null && animal.getAgeInMonths() > maxAgeMonths) {
+                continue;
+            }
+            matches.add(animal);
+        }
+        return matches;
+    }
+
+    /**
+     * Returns the distinct registered breeds for the given species, sorted alphabetically
+     * (case-insensitive) while keeping the first trimmed capitalization of each breed.
+     */
+    public List<String> getRegisteredBreeds(String species) {
+        Map<String, String> breedsByKey =
+                new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
+        boolean anySpecies = species == null || species.isBlank()
+                || species.equalsIgnoreCase("Any");
+        for (Animal animal : animalList) {
+            if (!anySpecies
+                    && !(species.equalsIgnoreCase("Dog") && animal instanceof Dog)
+                    && !(species.equalsIgnoreCase("Cat") && animal instanceof Cat)) {
+                continue;
+            }
+            String breed = animal.getBreed() == null ? null : animal.getBreed().trim();
+            if (breed != null && !breed.isEmpty()) {
+                breedsByKey.putIfAbsent(breed, breed);
+            }
+        }
+        return new ArrayList<>(breedsByKey.values());
     }
 
     /** Counts adoptable animals whose availability matches {@code available}. */

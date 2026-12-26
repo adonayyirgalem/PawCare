@@ -5,7 +5,9 @@ import pawcare.model.ShelterTask;
 import pawcare.model.Volunteer;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashMap;
+import java.util.List;
 
 /**
  * Coordinates volunteers and their shelter tasks, persisting changes to SQLite.
@@ -25,6 +27,63 @@ public class VolunteerManager {
             volunteers.put(v.getVolunteerId(), v);
         }
         tasks.addAll(DatabaseManager.loadAllTasks());
+    }
+
+    /**
+     * Generates the next volunteer ID ({@code VOL-000001}, ...) from the maximum
+     * numeric value of existing IDs, tolerating legacy non-prefixed IDs.
+     */
+    public String generateNextVolunteerId() {
+        return nextFormattedId("VOL", volunteers.keySet());
+    }
+
+    /**
+     * Generates the next task ID ({@code TSK-000001}, ...) from the maximum
+     * numeric value of existing IDs, tolerating legacy non-prefixed IDs.
+     */
+    public String generateNextTaskId() {
+        List<String> ids = new ArrayList<>();
+        for (ShelterTask task : tasks) {
+            ids.add(task.getTaskId());
+        }
+        return nextFormattedId("TSK", ids);
+    }
+
+    /** Extracts trailing digits from a legacy ID, returning 0 when none are present. */
+    private static int trailingNumber(String id) {
+        if (id == null) {
+            return 0;
+        }
+        String text = id.trim();
+        int end = text.length();
+        while (end > 0 && text.charAt(end - 1) >= '0'
+                && text.charAt(end - 1) <= '9') {
+            end--;
+        }
+        if (end == text.length()) {
+            return 0;
+        }
+        try {
+            return Integer.parseInt(text.substring(end));
+        } catch (NumberFormatException e) {
+            return 0;
+        }
+    }
+
+    /** Returns the next unused prefixed ID based on max(existing numeric values) + 1. */
+    private static String nextFormattedId(String prefix, Collection<String> existingIds) {
+        int next = 1;
+        for (String id : existingIds) {
+            int value = trailingNumber(id);
+            if (value >= next) {
+                next = value + 1;
+            }
+        }
+        String candidate;
+        do {
+            candidate = String.format("%s-%06d", prefix, next++);
+        } while (existingIds.contains(candidate));
+        return candidate;
     }
 
     /** Registers a new volunteer with a unique, non-blank ID and persists it. */

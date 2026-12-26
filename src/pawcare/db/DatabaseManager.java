@@ -6,8 +6,10 @@ import java.io.File;
 import java.sql.*;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * SQLite persistence layer for PawCare, using the Xerial {@code sqlite-jdbc} driver.
@@ -44,7 +46,7 @@ public class DatabaseManager {
                 id INTEGER PRIMARY KEY,
                 species TEXT NOT NULL,
                 name TEXT NOT NULL,
-                age INTEGER NOT NULL,
+                age INTEGER NOT NULL, -- stored in total months
                 breed TEXT NOT NULL,
                 gender TEXT,
                 rescue_location TEXT,
@@ -73,7 +75,9 @@ public class DatabaseManager {
                 phone_number TEXT NOT NULL,
                 address TEXT NOT NULL,
                 preferred_species TEXT,
-                preferred_age_max INTEGER
+                preferred_age_max INTEGER, -- stored in total months; NULL/MAX_VALUE means Any
+                preferred_breed TEXT DEFAULT 'Any',
+                preferred_special_attribute TEXT DEFAULT 'Any'
             );
             """,
             """
@@ -121,6 +125,20 @@ public class DatabaseManager {
              Statement stmt = conn.createStatement()) {
             for (String sql : tableStatements) {
                 stmt.execute(sql);
+            }
+
+            // Migrate existing local databases that predate the rich adopter preference columns.
+            Set<String> adopterColumns = new HashSet<>();
+            try (ResultSet rs = stmt.executeQuery("PRAGMA table_info(adopters);")) {
+                while (rs.next()) {
+                    adopterColumns.add(rs.getString("name"));
+                }
+            }
+            if (!adopterColumns.contains("preferred_breed")) {
+                stmt.execute("ALTER TABLE adopters ADD COLUMN preferred_breed TEXT DEFAULT 'Any';");
+            }
+            if (!adopterColumns.contains("preferred_special_attribute")) {
+                stmt.execute("ALTER TABLE adopters ADD COLUMN preferred_special_attribute TEXT DEFAULT 'Any';");
             }
         } catch (SQLException e) {
             System.err.println("Database initialization failed: " + e.getMessage());
@@ -265,8 +283,9 @@ public class DatabaseManager {
     public static void saveAdopter(Adopter adopter) {
         String sql = """
             INSERT OR REPLACE INTO adopters
-            (adopter_id, name, email, phone_number, address, preferred_species, preferred_age_max)
-            VALUES (?, ?, ?, ?, ?, ?, ?);
+            (adopter_id, name, email, phone_number, address, preferred_species,
+             preferred_age_max, preferred_breed, preferred_special_attribute)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);
             """;
         try (Connection conn = getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -277,13 +296,15 @@ public class DatabaseManager {
             ps.setString(5, adopter.getAddress());
             ps.setString(6, adopter.getPreferredSpecies());
             ps.setInt(7, adopter.getPreferredAgeMax());
+            ps.setString(8, adopter.getPreferredBreed());
+            ps.setString(9, adopter.getPreferredSpecialAttribute());
             ps.executeUpdate();
         } catch (SQLException e) {
             System.err.println("Error saving adopter: " + e.getMessage());
         }
     }
 
-    /** Loads all registered adopters, including their species and age preferences. */
+    /** Loads all registered adopters, including their species, breed, special-attribute, and age preferences. */
     public static List<Adopter> loadAllAdopters() {
         List<Adopter> adopters = new ArrayList<>();
         String sql = "SELECT * FROM adopters;";
@@ -304,6 +325,8 @@ public class DatabaseManager {
                     if (prefSpecies != null) adopter.setPreferredSpecies(prefSpecies);
                     int prefAge = rs.getInt("preferred_age_max");
                     if (!rs.wasNull() && prefAge >= 0) adopter.setPreferredAgeMax(prefAge);
+                    adopter.setPreferredBreed(rs.getString("preferred_breed"));
+                    adopter.setPreferredSpecialAttribute(rs.getString("preferred_special_attribute"));
                     adopters.add(adopter);
                 } catch (IllegalArgumentException e) {
                     // Skip legacy rows with invalid phone numbers without aborting the load.

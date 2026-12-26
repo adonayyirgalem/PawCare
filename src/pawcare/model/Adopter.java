@@ -1,6 +1,6 @@
 package pawcare.model;
 
-/** Value object describing a prospective adopter and their species/age preferences. */
+/** Value object describing a prospective adopter and their species, breed, attribute, and age preferences. */
 public class Adopter {
 
     private String adopterId;
@@ -9,9 +9,11 @@ public class Adopter {
     private String phoneNumber;
     private String address;
 
-    // Adoption preferences used for animal matching
+    // Adoption preferences used for animal matching (preferredAgeMax is in total months)
     private String preferredSpecies;
     private int preferredAgeMax;
+    private String preferredBreed;
+    private String preferredSpecialAttribute;
 
     public Adopter(String adopterId, String name, String email,
                    String phoneNumber, String address) {
@@ -25,6 +27,8 @@ public class Adopter {
         // Default preferences
         this.preferredSpecies = "Any";
         this.preferredAgeMax = Integer.MAX_VALUE;
+        this.preferredBreed = "Any";
+        this.preferredSpecialAttribute = "Any";
     }
 
     public String getAdopterId() {
@@ -88,7 +92,7 @@ public class Adopter {
         return preferredAgeMax;
     }
 
-    /** Sets the maximum acceptable animal age; {@code Integer.MAX_VALUE} means no age limit. */
+    /** Sets the maximum acceptable animal age in total months; {@code Integer.MAX_VALUE} means no age limit. */
     public void setPreferredAgeMax(int preferredAgeMax) {
         if (preferredAgeMax < 0) {
             throw new IllegalArgumentException(
@@ -96,6 +100,28 @@ public class Adopter {
             );
         }
         this.preferredAgeMax = preferredAgeMax;
+    }
+
+    public String getPreferredBreed() {
+        return preferredBreed;
+    }
+
+    /** Sets the preferred breed; null or blank normalizes to "Any". */
+    public void setPreferredBreed(String preferredBreed) {
+        this.preferredBreed = normalizePreference(preferredBreed);
+    }
+
+    public String getPreferredSpecialAttribute() {
+        return preferredSpecialAttribute;
+    }
+
+    /** Sets the preferred species-specific special attribute; null or blank normalizes to "Any". */
+    public void setPreferredSpecialAttribute(String preferredSpecialAttribute) {
+        this.preferredSpecialAttribute = normalizePreference(preferredSpecialAttribute);
+    }
+
+    private static String normalizePreference(String value) {
+        return value == null || value.trim().isEmpty() ? "Any" : value.trim();
     }
 
     @Override
@@ -109,7 +135,9 @@ public class Adopter {
                 ", preferredSpecies='" + preferredSpecies + '\'' +
                 ", preferredAgeMax=" +
                 (preferredAgeMax == Integer.MAX_VALUE
-                    ? "Any" : preferredAgeMax) +
+                    ? "Any" : Animal.formatAge(preferredAgeMax)) +
+                ", preferredBreed='" + preferredBreed + '\'' +
+                ", preferredSpecialAttribute='" + preferredSpecialAttribute + '\'' +
                 '}';
     }
 }

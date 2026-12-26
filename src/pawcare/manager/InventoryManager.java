@@ -4,6 +4,7 @@ import pawcare.db.DatabaseManager;
 import pawcare.model.ResourceItem;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashMap;
 
 /**
@@ -35,6 +36,51 @@ public class InventoryManager {
             inventory.put(item.getItemId(), item);
         }
         updateLowStockItems();
+    }
+
+    /**
+     * Generates the next item ID ({@code RES-000001}, ...) from the maximum
+     * numeric value of existing IDs, tolerating legacy non-prefixed IDs.
+     */
+    public String generateNextItemId() {
+        return nextFormattedId("RES", inventory.keySet());
+    }
+
+    /** Extracts trailing digits from a legacy ID, returning 0 when none are present. */
+    private static int trailingNumber(String id) {
+        if (id == null) {
+            return 0;
+        }
+        String text = id.trim();
+        int end = text.length();
+        while (end > 0 && text.charAt(end - 1) >= '0'
+                && text.charAt(end - 1) <= '9') {
+            end--;
+        }
+        if (end == text.length()) {
+            return 0;
+        }
+        try {
+            return Integer.parseInt(text.substring(end));
+        } catch (NumberFormatException e) {
+            return 0;
+        }
+    }
+
+    /** Returns the next unused prefixed ID based on max(existing numeric values) + 1. */
+    private static String nextFormattedId(String prefix, Collection<String> existingIds) {
+        int next = 1;
+        for (String id : existingIds) {
+            int value = trailingNumber(id);
+            if (value >= next) {
+                next = value + 1;
+            }
+        }
+        String candidate;
+        do {
+            candidate = String.format("%s-%06d", prefix, next++);
+        } while (existingIds.contains(candidate));
+        return candidate;
     }
 
     /** Adds or replaces a resource item by ID and persists it. */

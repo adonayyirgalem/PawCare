@@ -9,7 +9,7 @@ public abstract class Animal {
 
     private int id;
     private String name;
-    private int age;
+    private int age; // Total months
     private String breed;
     private String healthStatus;
     private String gender;
@@ -18,6 +18,9 @@ public abstract class Animal {
 
     public Animal(int id, String name, int age, String breed,
                   String healthStatus, String gender, String rescueLocation) {
+        if (age < 0) {
+            throw new IllegalArgumentException("Age in months cannot be negative.");
+        }
         this.id = id;
         this.name = name;
         this.age = age;
@@ -32,12 +35,84 @@ public abstract class Animal {
         return id;
     }
 
+    /** Formats a numeric animal ID as a 6-digit zero-padded identifier (e.g., ANM-000001). */
+    public static String formatId(int id) {
+        return String.format("ANM-%06d", id);
+    }
+
+    /** Returns this animal's formatted identifier. */
+    public String getFormattedId() {
+        return formatId(id);
+    }
+
+    /**
+     * Parses either a formatted ID (case-insensitive {@code ANM-} prefix) or a plain
+     * numeric string back to its underlying integer ID.
+     *
+     * @throws IllegalArgumentException if the text is not a valid animal ID
+     */
+    public static int parseFormattedId(String idText) {
+        if (idText == null) {
+            throw new IllegalArgumentException("Animal ID cannot be null.");
+        }
+        String text = idText.trim();
+        if (text.matches("(?i)^ANM-(\\d+)$")) {
+            text = text.substring(4);
+        }
+        if (!text.matches("\\d+")) {
+            throw new IllegalArgumentException("Invalid animal ID: " + idText);
+        }
+        try {
+            return Integer.parseInt(text);
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException("Invalid animal ID: " + idText, e);
+        }
+    }
+
     public String getName() {
         return name;
     }
 
+    /** Returns the animal's age in total months. */
     public int getAge() {
         return age;
+    }
+
+    public int getAgeInMonths() {
+        return age;
+    }
+
+    public int getAgeYears() {
+        return age / 12;
+    }
+
+    public int getAgeRemainingMonths() {
+        return age % 12;
+    }
+
+    /** Formats a total-month age into a human-readable years/months label. */
+    public static String formatAge(int totalMonths) {
+        if (totalMonths < 0) {
+            throw new IllegalArgumentException("Age in months cannot be negative.");
+        }
+        if (totalMonths == 0) {
+            return "< 1 mo";
+        }
+        int y = totalMonths / 12;
+        int m = totalMonths % 12;
+        String years = y == 1 ? "1 yr" : y + " yrs";
+        String months = m == 1 ? "1 mo" : m + " mos";
+        if (y == 0) {
+            return months;
+        }
+        if (m == 0) {
+            return years;
+        }
+        return years + " " + months;
+    }
+
+    public String getFormattedAge() {
+        return formatAge(age);
     }
 
     public String getBreed() {
@@ -92,7 +167,7 @@ public abstract class Animal {
     public String viewMedicalHistory() {
         StringBuilder history = new StringBuilder();
         history.append("Medical History of ").append(name)
-               .append(" (ID: ").append(id).append(")\n");
+               .append(" (ID: ").append(getFormattedId()).append(")\n");
 
         if (medicalRecords.isEmpty()) {
             history.append("No medical records available.");
@@ -107,12 +182,13 @@ public abstract class Animal {
 
     @Override
     public String toString() {
-        return id + " - " + name + " (" + getClass().getSimpleName() + ")";
+        return getFormattedId() + " - " + name
+                + " (" + getClass().getSimpleName() + ")";
     }
 
     public String displayInfo() {
         return "ID: " + id + " | Name: " + name
-                + " | Age: " + age + " | Gender: " + gender
+                + " | Age: " + getFormattedAge() + " | Gender: " + gender
                 + " | Breed: " + breed + " | Health: " + healthStatus
                 + " | Rescue Location: " + rescueLocation;
     }

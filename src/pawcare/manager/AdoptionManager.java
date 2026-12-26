@@ -4,6 +4,7 @@ import pawcare.db.DatabaseManager;
 import pawcare.model.*;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 
@@ -35,6 +36,63 @@ public class AdoptionManager {
         applications.addAll(
             DatabaseManager.loadAllApplications(adopters, animalRegistry.getAnimalMap())
         );
+    }
+
+    /**
+     * Generates the next adopter ID ({@code ADP-000001}, ...) from the maximum
+     * numeric value of existing IDs, tolerating legacy non-prefixed IDs.
+     */
+    public String generateNextAdopterId() {
+        return nextFormattedId("ADP", adopters.keySet());
+    }
+
+    /**
+     * Generates the next application ID ({@code APP-000001}, ...) from the maximum
+     * numeric value of existing IDs, tolerating legacy non-prefixed IDs.
+     */
+    public String generateNextApplicationId() {
+        List<String> ids = new ArrayList<>();
+        for (AdoptionApplication application : applications) {
+            ids.add(application.getApplicationId());
+        }
+        return nextFormattedId("APP", ids);
+    }
+
+    /** Extracts trailing digits from a legacy ID, returning 0 when none are present. */
+    private static int trailingNumber(String id) {
+        if (id == null) {
+            return 0;
+        }
+        String text = id.trim();
+        int end = text.length();
+        while (end > 0 && text.charAt(end - 1) >= '0'
+                && text.charAt(end - 1) <= '9') {
+            end--;
+        }
+        if (end == text.length()) {
+            return 0;
+        }
+        try {
+            return Integer.parseInt(text.substring(end));
+        } catch (NumberFormatException e) {
+            return 0;
+        }
+    }
+
+    /** Returns the next unused prefixed ID based on max(existing numeric values) + 1. */
+    private static String nextFormattedId(String prefix, Collection<String> existingIds) {
+        int next = 1;
+        for (String id : existingIds) {
+            int value = trailingNumber(id);
+            if (value >= next) {
+                next = value + 1;
+            }
+        }
+        String candidate;
+        do {
+            candidate = String.format("%s-%06d", prefix, next++);
+        } while (existingIds.contains(candidate));
+        return candidate;
     }
 
     /** Registers a new adopter with a unique, non-blank ID and persists it. */
@@ -144,7 +202,10 @@ public class AdoptionManager {
         return new ArrayList<>(applications);
     }
 
-    /** Lists available animals matching an adopter's species and maximum-age preferences. */
+    /**
+     * Lists available animals matching all of an adopter's preferences:
+     * species, maximum age in months, breed, and species-specific special attribute.
+     */
     public List<Animal> findMatchingAnimals(String adopterId) {
         Adopter adopter = adopters.get(adopterId);
         ArrayList<Animal> matches = new ArrayList<>();
@@ -152,24 +213,63 @@ public class AdoptionManager {
             return matches;
         }
 
-        // Preference matching: "Any" accepts Dog or Cat, and the age limit applies to all matches.
         String preferredSpecies = adopter.getPreferredSpecies();
         for (Animal animal : animalRegistry.getAllAnimals()) {
             if (!(animal instanceof Adoptable)) continue;
             if (!((Adoptable) animal).isAvailableForAdoption()) continue;
-            if (animal.getAge() > adopter.getPreferredAgeMax()) continue;
 
-            boolean speciesMatches =
-                    preferredSpecies == null
-                    || preferredSpecies.equalsIgnoreCase("Any")
+            if (adopter.getPreferredAgeMax() != Integer.MAX_VALUE
+                    && animal.getAgeInMonths() > adopter.getPreferredAgeMax()) {
+                continue;
+            }
+
+            boolean speciesMatches = isAny(preferredSpecies)
                     || (preferredSpecies.equalsIgnoreCase("Dog") && animal instanceof Dog)
                     || (preferredSpecies.equalsIgnoreCase("Cat") && animal instanceof Cat);
+            if (!speciesMatches) continue;
 
-            if (speciesMatches) {
-                matches.add(animal);
+            String preferredBreed = adopter.getPreferredBreed();
+            if (!isAny(preferredBreed)) {
+                String breed = animal.getBreed();
+                if (breed == null
+                        || !breed.trim().equalsIgnoreCase(preferredBreed.trim())) {
+                    continue;
+                }
             }
+
+            if (!matchesSpecialAttribute(
+                    adopter.getPreferredSpecialAttribute(), animal)) {
+                continue;
+            }
+
+            matches.add(animal);
         }
         return matches;
+    }
+
+    private static boolean isAny(String preference) {
+        return preference == null || preference.trim().isEmpty()
+                || preference.trim().equalsIgnoreCase("Any");
+    }
+
+    private static boolean matchesSpecialAttribute(String preference, Animal animal) {
+        if (isAny(preference)) {
+            return true;
+        }
+        String value = preference.trim();
+        if (value.equalsIgnoreCase("Trained")) {
+            return animal instanceof Dog && ((Dog) animal).isTrained();
+        }
+        if (value.equalsIgnoreCase("Untrained")) {
+            return animal instanceof Dog && !((Dog) animal).isTrained();
+        }
+        if (value.equalsIgnoreCase("Indoor")) {
+            return animal instanceof Cat && ((Cat) animal).isIndoor();
+        }
+        if (value.equalsIgnoreCase("Outdoor")) {
+            return animal instanceof Cat && !((Cat) animal).isIndoor();
+        }
+        return false;
     }
 
     /** Counts applications still awaiting approval or rejection. */

@@ -184,7 +184,9 @@ public class VolunteerPanel extends JPanel {
     /** Prompts for a new volunteer's details and registers them. */
     private void registerVolunteer() {
 
-        JTextField id = new JTextField();
+        JTextField id =
+                new JTextField(volunteerManager.generateNextVolunteerId());
+        id.setEditable(false);
         JTextField name = new JTextField();
         JTextField phone = new JTextField();
         phone.setToolTipText("Enter exactly 10 digits (e.g., 0911223344)");
@@ -192,7 +194,7 @@ public class VolunteerPanel extends JPanel {
         JTextField availability = new JTextField();
 
         Object[] fields = {
-                "Volunteer ID:", id,
+                "Volunteer ID (auto-assigned):", id,
                 "Name:", name,
                 "Phone (10 digits):", phone,
                 "Skills:", skills,
@@ -221,21 +223,34 @@ public class VolunteerPanel extends JPanel {
                     return;
                 }
 
+                String volunteerId = volunteerManager.generateNextVolunteerId();
+
                 Volunteer volunteer = new Volunteer(
-                        id.getText().trim(),
+                        volunteerId,
                         name.getText().trim(),
                         phoneNumber,
                         skills.getText().trim(),
                         availability.getText().trim()
                 );
 
-                volunteerManager.registerVolunteer(volunteer);
+                boolean registered =
+                        volunteerManager.registerVolunteer(volunteer);
+
+                if (!registered) {
+                    JOptionPane.showMessageDialog(
+                            this,
+                            "Unable to register volunteer.",
+                            "Registration Failed",
+                            JOptionPane.ERROR_MESSAGE
+                    );
+                    return;
+                }
 
                 refreshTables();
 
                 JOptionPane.showMessageDialog(
                         this,
-                        "Volunteer registered successfully!"
+                        "Volunteer registered successfully! ID: " + volunteerId
                 );
 
             } catch (Exception ex) {
@@ -312,14 +327,16 @@ public class VolunteerPanel extends JPanel {
     /** Prompts for a dated shelter task and adds it for an optional volunteer ID. */
     private void addTask() {
 
-        JTextField taskIdField = new JTextField();
+        JTextField taskIdField =
+                new JTextField(volunteerManager.generateNextTaskId());
+        taskIdField.setEditable(false);
         JTextField descriptionField = new JTextField();
         JTextField volunteerIdField = new JTextField();
         JTextField scheduledDateField =
                 new JTextField(LocalDate.now().toString());
 
         Object[] fields = {
-                "Task ID:", taskIdField,
+                "Task ID (auto-assigned):", taskIdField,
                 "Description:", descriptionField,
                 "Volunteer ID (optional):", volunteerIdField,
                 "Scheduled Date (YYYY-MM-DD):", scheduledDateField
@@ -346,8 +363,10 @@ public class VolunteerPanel extends JPanel {
                 volunteerId = null;
             }
 
+            String taskId = volunteerManager.generateNextTaskId();
+
             ShelterTask task = new ShelterTask(
-                    taskIdField.getText().trim(),
+                    taskId,
                     volunteerId,
                     descriptionField.getText().trim(),
                     scheduledDate
@@ -364,7 +383,6 @@ public class VolunteerPanel extends JPanel {
                 return;
             }
 
-            taskIdField.setText("");
             descriptionField.setText("");
             volunteerIdField.setText("");
             scheduledDateField.setText(LocalDate.now().toString());
@@ -373,7 +391,7 @@ public class VolunteerPanel extends JPanel {
 
             JOptionPane.showMessageDialog(
                     this,
-                    "Task added successfully!"
+                    "Task added successfully! ID: " + taskId
             );
 
         } catch (DateTimeParseException ex) {

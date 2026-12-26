@@ -19,13 +19,21 @@ PawCare opens a six-tab Swing window:
 | Tab | What it does |
 | :--- | :--- |
 | **Dashboard** | Shows rescued, available, adopted, and pending totals; shelter occupancy progress; low-stock alerts; and a **View Full Report** dialog. |
-| **Animals** | Registers, searches, reviews, edits health status, and deletes animals; keeps shelter occupancy in sync. |
-| **Medical** | Selects an animal, shows its summary and history, records vaccination/diagnosis/treatment with a validated `YYYY-MM-DD` date, and clears the form after saving. |
-| **Adoptions** | Registers adopters, matches them against preferred species and maximum age, submits applications, and approves/rejects them with confirmation dialogs. |
+| **Animals** | Registers animals with auto-assigned `ANM-` IDs, Years + Months age entry, formatted ages, name/age search, standardized health status dropdowns, and deletion; keeps shelter occupancy in sync. |
+| **Medical** | Selects an animal, shows its summary (including formatted age) and history, records vaccination/diagnosis/treatment with a validated `YYYY-MM-DD` date, and clears the form after saving. |
+| **Adoptions** | Registers adopters with auto-assigned `ADP-` IDs, 10-digit phone validation, and dynamic species/breed/special-attribute/month-level max-age preferences; matches animals, submits `APP-` applications, and approves/rejects them with confirmation dialogs. |
 | **Volunteers** | Registers and deletes volunteers, adds shelter tasks with scheduled dates, filters pending tasks, marks tasks complete, and reassigns tasks. |
 | **Resources** | Add/update/remove shelter resources with validation, low-stock row highlighting, delete confirmation, and live occupancy/stock indicators. |
 
-The dashboard and resource views show **low-stock alerts** using each item's minimum threshold. Adoption matching compares adopter preferences with animal species and age, and approval automatically marks the animal as unavailable. `ReportGenerator.generateFullReport()` produces a complete shelter report with animal, adoption, occupancy, and low-stock sections.
+The dashboard and resource views show **low-stock alerts** using each item's minimum threshold. Adoption matching compares all adopter preferences — species, breed, species-specific special attribute (`Trained`/`Untrained` for dogs, `Indoor`/`Outdoor` for cats), and maximum age in months — and approval automatically marks the animal as unavailable. `ReportGenerator.generateFullReport()` produces a complete shelter report with animal, adoption, occupancy, and low-stock sections.
+
+### Workflow Upgrades
+
+- **Automatic sequential prefixed IDs:** `ANM-000001`, `ADP-000001`, `APP-000001`, `VOL-000001`, `TSK-000001`, and `RES-000001` are generated from `max(existing numeric ID) + 1` so staff never type IDs manually.
+- **Standardized health status dropdowns:** register and edit health status using `Healthy`, `Needs Attention`, `Injured`, `Under Treatment`, `Quarantined`, and `Recovered`.
+- **10-digit phone validation:** adopters and volunteers must provide exactly 10 digits (e.g., `0911223344`).
+- **Month-level animal ages:** ages are stored in total months, entered via Years + Months spinners, displayed as `1 yr 6 mos`, and searchable by name and/or age range.
+- **Dynamic adopter matching:** breed options are populated from registered animals and special-attribute options adapt to the selected species, all persisted in SQLite.
 
 ### SQLite Persistence (`data/pawcare.db`)
 

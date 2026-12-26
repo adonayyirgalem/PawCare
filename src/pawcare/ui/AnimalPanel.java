@@ -20,6 +20,15 @@ public class AnimalPanel extends JPanel {
     private JTable animalTable;
     private DefaultTableModel tableModel;
     private JTextField searchField;
+    private JComboBox<String> ageFilter;
+    private JSpinner maxYearsSpinner;
+    private JSpinner maxMonthsSpinner;
+
+    /** Age filter choices for the animal search bar. */
+    private static final String[] AGE_FILTER_OPTIONS = {
+            "All Ages", "Under 6 mos", "6–12 mos",
+            "1–3 yrs", "3+ yrs", "Custom Max Age"
+    };
 
     public AnimalPanel(AnimalRegistry animalRegistry) {
         this(animalRegistry, null);
@@ -43,19 +52,33 @@ public class AnimalPanel extends JPanel {
         JLabel heading = new JLabel("Animal Management");
         heading.setFont(new Font("Arial", Font.BOLD, 22));
 
-        JPanel searchPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+        JPanel searchPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
 
         searchField = new JTextField(15);
+        ageFilter = new JComboBox<>(AGE_FILTER_OPTIONS);
+        maxYearsSpinner = new JSpinner(new SpinnerNumberModel(0, 0, 30, 1));
+        maxMonthsSpinner = new JSpinner(new SpinnerNumberModel(0, 0, 11, 1));
+        maxYearsSpinner.setPreferredSize(new java.awt.Dimension(55, 25));
+        maxMonthsSpinner.setPreferredSize(new java.awt.Dimension(55, 25));
+        maxYearsSpinner.setEnabled(false);
+        maxMonthsSpinner.setEnabled(false);
+
         JButton searchButton = new JButton("Search");
         JButton showAllButton = new JButton("Show All");
 
         searchPanel.add(new JLabel("Animal Name:"));
         searchPanel.add(searchField);
+        searchPanel.add(new JLabel("Age Filter:"));
+        searchPanel.add(ageFilter);
+        searchPanel.add(new JLabel("Max Yrs:"));
+        searchPanel.add(maxYearsSpinner);
+        searchPanel.add(new JLabel("Max Mos:"));
+        searchPanel.add(maxMonthsSpinner);
         searchPanel.add(searchButton);
         searchPanel.add(showAllButton);
 
-        topPanel.add(heading, BorderLayout.WEST);
-        topPanel.add(searchPanel, BorderLayout.EAST);
+        topPanel.add(heading, BorderLayout.NORTH);
+        topPanel.add(searchPanel, BorderLayout.SOUTH);
 
         add(topPanel, BorderLayout.NORTH);
 
@@ -81,7 +104,7 @@ public class AnimalPanel extends JPanel {
         animalTable.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);
 
         int[] columnWidths = {
-                60, 80, 120, 50, 120,
+                110, 80, 120, 95, 120,
                 80, 130, 160, 130, 130
         };
 
@@ -113,7 +136,30 @@ public class AnimalPanel extends JPanel {
 
         searchField.addActionListener(e -> searchAnimals());
 
-        showAllButton.addActionListener(e -> refreshTable());
+        ageFilter.addActionListener(e -> {
+            boolean custom = "Custom Max Age".equals(ageFilter.getSelectedItem());
+            maxYearsSpinner.setEnabled(custom);
+            maxMonthsSpinner.setEnabled(custom);
+            searchAnimals();
+        });
+
+        maxYearsSpinner.addChangeListener(e -> {
+            if ("Custom Max Age".equals(ageFilter.getSelectedItem())) {
+                searchAnimals();
+            }
+        });
+
+        maxMonthsSpinner.addChangeListener(e -> {
+            if ("Custom Max Age".equals(ageFilter.getSelectedItem())) {
+                searchAnimals();
+            }
+        });
+
+        showAllButton.addActionListener(e -> {
+            searchField.setText("");
+            ageFilter.setSelectedItem("All Ages");
+            refreshTable();
+        });
 
         addButton.addActionListener(e -> registerAnimal());
 
@@ -143,19 +189,40 @@ public class AnimalPanel extends JPanel {
         refreshTable();
     }
 
-    /** Filters the table by exact (case-insensitive) animal name. */
+    /** Filters the table by name substring and the selected age range. */
     private void searchAnimals() {
 
         String name = searchField.getText().trim();
+        Integer minAge = null;
+        Integer maxAge = null;
 
-        if (name.isEmpty()) {
-            refreshTable();
-            return;
+        switch (String.valueOf(ageFilter.getSelectedItem())) {
+            case "Under 6 mos":
+                maxAge = 5;
+                break;
+            case "6–12 mos":
+                minAge = 6;
+                maxAge = 12;
+                break;
+            case "1–3 yrs":
+                minAge = 12;
+                maxAge = 36;
+                break;
+            case "3+ yrs":
+                minAge = 36;
+                break;
+            case "Custom Max Age":
+                maxAge = (Integer) maxYearsSpinner.getValue() * 12
+                        + (Integer) maxMonthsSpinner.getValue();
+                break;
+            default:
+                break;
         }
 
-        tableModel.setRowCount(0);
+        List<Animal> animals = animalRegistry.searchAnimals(
+                name.isEmpty() ? null : name, minAge, maxAge);
 
-        List<Animal> animals = animalRegistry.findByName(name);
+        tableModel.setRowCount(0);
 
         for (Animal animal : animals) {
             addAnimalToTable(animal);
@@ -164,7 +231,7 @@ public class AnimalPanel extends JPanel {
         if (animals.isEmpty()) {
             JOptionPane.showMessageDialog(
                     this,
-                    "No animal found with that exact name.",
+                    "No animal found matching the search criteria.",
                     "Search Result",
                     JOptionPane.INFORMATION_MESSAGE);
         }
@@ -197,10 +264,10 @@ public class AnimalPanel extends JPanel {
         }
 
         Object[] row = {
-                animal.getId(),
+                animal.getFormattedId(),
                 type,
                 animal.getName(),
-                animal.getAge(),
+                animal.getFormattedAge(),
                 animal.getBreed(),
                 animal.getGender(),
                 animal.getHealthStatus(),
@@ -215,9 +282,12 @@ public class AnimalPanel extends JPanel {
     /** Prompts for a new animal's details and registers it while respecting shelter capacity. */
     private void registerAnimal() {
 
-        JTextField idField = new JTextField();
+        JTextField idField =
+                new JTextField(Animal.formatId(animalRegistry.generateNextAnimalId()));
+        idField.setEditable(false);
         JTextField nameField = new JTextField();
-        JTextField ageField = new JTextField();
+        JSpinner yearsSpinner = new JSpinner(new SpinnerNumberModel(0, 0, 30, 1));
+        JSpinner monthsSpinner = new JSpinner(new SpinnerNumberModel(1, 0, 11, 1));
         JTextField breedField = new JTextField();
         JComboBox<String> healthBox = new JComboBox<>(Animal.HEALTH_STATUS_OPTIONS);
         healthBox.setSelectedItem("Healthy");
@@ -248,14 +318,17 @@ public class AnimalPanel extends JPanel {
         form.add(new JLabel("Animal Type:"));
         form.add(typeBox);
 
-        form.add(new JLabel("Animal ID:"));
+        form.add(new JLabel("Animal ID (auto-assigned):"));
         form.add(idField);
 
         form.add(new JLabel("Name:"));
         form.add(nameField);
 
-        form.add(new JLabel("Age:"));
-        form.add(ageField);
+        form.add(new JLabel("Age (Years):"));
+        form.add(yearsSpinner);
+
+        form.add(new JLabel("Age (Months):"));
+        form.add(monthsSpinner);
 
         form.add(new JLabel("Breed:"));
         form.add(breedField);
@@ -286,91 +359,91 @@ public class AnimalPanel extends JPanel {
             return;
         }
 
-        try {
+        int id = animalRegistry.generateNextAnimalId();
+        String name = nameField.getText().trim();
+        int age = (Integer) yearsSpinner.getValue() * 12
+                + (Integer) monthsSpinner.getValue();
+        String breed = breedField.getText().trim();
+        String health = (String) healthBox.getSelectedItem();
+        String gender = (String) genderBox.getSelectedItem();
+        String location = locationField.getText().trim();
 
-            int id = Integer.parseInt(idField.getText().trim());
-            String name = nameField.getText().trim();
-            int age = Integer.parseInt(ageField.getText().trim());
-            String breed = breedField.getText().trim();
-            String health = (String) healthBox.getSelectedItem();
-            String gender = (String) genderBox.getSelectedItem();
-            String location = locationField.getText().trim();
+        if (age <= 0) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Please enter an age of at least 1 month.",
+                    "Invalid Input",
+                    JOptionPane.ERROR_MESSAGE);
+            return;
+        }
 
-            if (name.isEmpty() || breed.isEmpty()
-                    || health == null || health.isEmpty() || location.isEmpty()
-                    || id <= 0 || age < 0) {
-
-                JOptionPane.showMessageDialog(
-                        this,
-                        "Please enter valid information in every field.",
-                        "Invalid Input",
-                        JOptionPane.WARNING_MESSAGE);
-                return;
-            }
-
-            Animal animal;
-
-            if (typeBox.getSelectedItem().equals("Dog")) {
-
-                animal = new Dog(
-                        id, name, age, breed, health, gender, location,
-                        specialBox.isSelected(),
-                        availableBox.isSelected());
-
-            } else {
-
-                animal = new Cat(
-                        id, name, age, breed, health, gender, location,
-                        specialBox.isSelected(),
-                        availableBox.isSelected());
-            }
-
-            if (inventoryManager != null && availableBox.isSelected()
-                    && inventoryManager.isShelterFull()) {
-                JOptionPane.showMessageDialog(
-                        this,
-                        "Shelter is at full capacity. Cannot register a new available animal.",
-                        "Shelter Full",
-                        JOptionPane.WARNING_MESSAGE);
-                return;
-            }
-
-            boolean registered = animalRegistry.registerAnimal(animal);
-
-            if (registered) {
-                idField.setText("");
-                nameField.setText("");
-                ageField.setText("");
-                breedField.setText("");
-                healthBox.setSelectedItem("Healthy");
-                locationField.setText("");
-                specialBox.setSelected(false);
-                availableBox.setSelected(true);
-
-                if (inventoryManager != null) {
-                    inventoryManager.setCurrentOccupancy(
-                            animalRegistry.countByAvailability(true));
-                }
-                refreshTable();
-
-                JOptionPane.showMessageDialog(
-                        this,
-                        "Animal registered successfully!");
-            } else {
-                JOptionPane.showMessageDialog(
-                        this,
-                        "An animal with this ID already exists.",
-                        "Registration Failed",
-                        JOptionPane.WARNING_MESSAGE);
-            }
-
-        } catch (NumberFormatException ex) {
+        if (name.isEmpty() || breed.isEmpty()
+                || health == null || health.isEmpty() || location.isEmpty()) {
 
             JOptionPane.showMessageDialog(
                     this,
-                    "ID and age must be valid numbers.",
+                    "Please enter valid information in every field.",
                     "Invalid Input",
-                    JOptionPane.ERROR_MESSAGE);
+                    JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        Animal animal;
+
+        if (typeBox.getSelectedItem().equals("Dog")) {
+
+            animal = new Dog(
+                    id, name, age, breed, health, gender, location,
+                    specialBox.isSelected(),
+                    availableBox.isSelected());
+
+        } else {
+
+            animal = new Cat(
+                    id, name, age, breed, health, gender, location,
+                    specialBox.isSelected(),
+                    availableBox.isSelected());
+        }
+
+        if (inventoryManager != null && availableBox.isSelected()
+                && inventoryManager.isShelterFull()) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Shelter is at full capacity. Cannot register a new available animal.",
+                    "Shelter Full",
+                    JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        boolean registered = animalRegistry.registerAnimal(animal);
+
+        if (registered) {
+            idField.setText(Animal.formatId(animalRegistry.generateNextAnimalId()));
+            nameField.setText("");
+            yearsSpinner.setValue(0);
+            monthsSpinner.setValue(1);
+            breedField.setText("");
+            healthBox.setSelectedItem("Healthy");
+            locationField.setText("");
+            specialBox.setSelected(false);
+            availableBox.setSelected(true);
+
+            if (inventoryManager != null) {
+                inventoryManager.setCurrentOccupancy(
+                        animalRegistry.countByAvailability(true));
+            }
+            refreshTable();
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Animal registered successfully! ID: "
+                            + animal.getFormattedId());
+        } else {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Unable to register animal.",
+                    "Registration Failed",
+                    JOptionPane.WARNING_MESSAGE);
         }
     }
 
@@ -385,7 +458,9 @@ public class AnimalPanel extends JPanel {
             return;
         }
 
-        int id = (int) tableModel.getValueAt(selectedRow, 0);
+        int modelRow = animalTable.convertRowIndexToModel(selectedRow);
+        int id = Animal.parseFormattedId(
+                tableModel.getValueAt(modelRow, 0).toString());
         Animal animal = animalRegistry.findById(id);
 
         if (animal == null) {
@@ -458,7 +533,9 @@ public class AnimalPanel extends JPanel {
             return;
         }
 
-        int id = (int) tableModel.getValueAt(selectedRow, 0);
+        int modelRow = animalTable.convertRowIndexToModel(selectedRow);
+        int id = Animal.parseFormattedId(
+                tableModel.getValueAt(modelRow, 0).toString());
 
         int confirm = JOptionPane.showConfirmDialog(
                 this,

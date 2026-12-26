@@ -170,14 +170,16 @@ public class ResourcePanel extends JPanel {
 
     /** Prompts for a new validated resource item and adds it to inventory. */
     private void addItem() {
-        JTextField idField = new JTextField();
+        JTextField idField =
+                new JTextField(inventoryManager.generateNextItemId());
+        idField.setEditable(false);
         JTextField nameField = new JTextField();
         JTextField categoryField = new JTextField();
         JTextField quantityField = new JTextField();
         JTextField thresholdField = new JTextField();
 
         Object[] fields = {
-                "Item ID:", idField,
+                "Item ID (auto-assigned):", idField,
                 "Name:", nameField,
                 "Category:", categoryField,
                 "Quantity:", quantityField,
@@ -192,11 +194,11 @@ public class ResourcePanel extends JPanel {
             return;
         }
 
-        String id = idField.getText().trim();
+        String id = inventoryManager.generateNextItemId();
         String name = nameField.getText().trim();
         String category = categoryField.getText().trim();
 
-        if (id.isEmpty() || name.isEmpty() || category.isEmpty()) {
+        if (name.isEmpty() || category.isEmpty()) {
             JOptionPane.showMessageDialog(
                     this, "Please fill in all fields.");
             return;
@@ -224,12 +226,6 @@ public class ResourcePanel extends JPanel {
                 return;
             }
 
-            if (inventoryManager.findItem(id) != null) {
-                JOptionPane.showMessageDialog(
-                        this, "An item with this ID already exists.");
-                return;
-            }
-
             ResourceItem item = new ResourceItem(
                     id, name, category, quantity, threshold);
 
@@ -237,7 +233,7 @@ public class ResourcePanel extends JPanel {
             refreshTable();
 
             JOptionPane.showMessageDialog(
-                    this, "Resource added successfully.");
+                    this, "Resource added successfully. ID: " + id);
 
         } catch (NumberFormatException ex) {
             JOptionPane.showMessageDialog(

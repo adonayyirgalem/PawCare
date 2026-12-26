@@ -23,8 +23,12 @@ public class AdoptionPanel extends JPanel {
     private JTextField emailField;
     private JTextField phoneField;
     private JTextField addressField;
-    private JTextField maxAgeField;
     private JComboBox<String> speciesCombo;
+    private JComboBox<String> breedCombo;
+    private JComboBox<String> specialAttributeCombo;
+    private JCheckBox anyAgeCheckBox;
+    private JSpinner maxAgeYearsSpinner;
+    private JSpinner maxAgeMonthsSpinner;
 
     // Tables
     private JTable adopterTable;
@@ -75,19 +79,44 @@ public class AdoptionPanel extends JPanel {
 
         JPanel form = new JPanel(new GridLayout(0, 2, 8, 8));
 
-        adopterIdField = new JTextField();
+        adopterIdField = new JTextField(adoptionManager.generateNextAdopterId());
+        adopterIdField.setEditable(false);
         nameField = new JTextField();
         emailField = new JTextField();
         phoneField = new JTextField();
         phoneField.setToolTipText("Enter exactly 10 digits (e.g., 0911223344)");
         addressField = new JTextField();
-        maxAgeField = new JTextField("Any");
 
         speciesCombo = new JComboBox<>(
             new String[]{"Any", "Dog", "Cat"}
         );
+        breedCombo = new JComboBox<>();
+        specialAttributeCombo = new JComboBox<>();
 
-        form.add(new JLabel("Adopter ID:"));
+        anyAgeCheckBox = new JCheckBox("Any Age", true);
+        maxAgeYearsSpinner =
+            new JSpinner(new SpinnerNumberModel(0, 0, 30, 1));
+        maxAgeMonthsSpinner =
+            new JSpinner(new SpinnerNumberModel(0, 0, 11, 1));
+        maxAgeYearsSpinner.setEnabled(false);
+        maxAgeMonthsSpinner.setEnabled(false);
+
+        JPanel maxAgePanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 5, 0));
+        maxAgePanel.add(anyAgeCheckBox);
+        maxAgePanel.add(new JLabel("Yrs:"));
+        maxAgePanel.add(maxAgeYearsSpinner);
+        maxAgePanel.add(new JLabel("Mos:"));
+        maxAgePanel.add(maxAgeMonthsSpinner);
+
+        speciesCombo.addActionListener(e -> updateSpeciesDependentFields());
+        anyAgeCheckBox.addActionListener(e -> {
+            boolean anyAge = anyAgeCheckBox.isSelected();
+            maxAgeYearsSpinner.setEnabled(!anyAge);
+            maxAgeMonthsSpinner.setEnabled(!anyAge);
+        });
+        updateSpeciesDependentFields();
+
+        form.add(new JLabel("Adopter ID (auto-assigned):"));
         form.add(adopterIdField);
 
         form.add(new JLabel("Full Name:"));
@@ -105,8 +134,14 @@ public class AdoptionPanel extends JPanel {
         form.add(new JLabel("Preferred Species:"));
         form.add(speciesCombo);
 
-        form.add(new JLabel("Maximum Animal Age:"));
-        form.add(maxAgeField);
+        form.add(new JLabel("Preferred Breed:"));
+        form.add(breedCombo);
+
+        form.add(new JLabel("Special Attribute:"));
+        form.add(specialAttributeCombo);
+
+        form.add(new JLabel("Preferred Max Age:"));
+        form.add(maxAgePanel);
 
         JButton registerButton = new JButton("Register Adopter");
         registerButton.addActionListener(e -> registerAdopter());
@@ -116,8 +151,8 @@ public class AdoptionPanel extends JPanel {
 
         adopterModel = new DefaultTableModel(
             new String[]{
-                "Adopter ID", "Name", "Email",
-                "Phone", "Address", "Species", "Max Age"
+                "Adopter ID", "Name", "Email", "Phone", "Address",
+                "Species", "Breed", "Special Attribute", "Max Age"
             }, 0
         );
 
@@ -134,14 +169,14 @@ public class AdoptionPanel extends JPanel {
     private void registerAdopter() {
 
         try {
-            String id = adopterIdField.getText().trim();
+            String id = adoptionManager.generateNextAdopterId();
             String name = nameField.getText().trim();
             String email = emailField.getText().trim();
             String phone = phoneField.getText().trim();
             String address = addressField.getText().trim();
             String species = (String) speciesCombo.getSelectedItem();
 
-            if (id.isEmpty() || name.isEmpty() || email.isEmpty()
+            if (name.isEmpty() || email.isEmpty()
                     || address.isEmpty()) {
 
                 JOptionPane.showMessageDialog(
@@ -161,18 +196,20 @@ public class AdoptionPanel extends JPanel {
                 return;
             }
 
-            String ageText = maxAgeField.getText().trim();
             int maxAge;
-
-            if (ageText.equalsIgnoreCase("Any")) {
+            if (anyAgeCheckBox.isSelected()) {
                 maxAge = Integer.MAX_VALUE;
             } else {
-                maxAge = Integer.parseInt(ageText);
-
-                if (maxAge < 0) {
-                    throw new IllegalArgumentException(
-                        "Maximum age cannot be negative."
+                maxAge = (Integer) maxAgeYearsSpinner.getValue() * 12
+                    + (Integer) maxAgeMonthsSpinner.getValue();
+                if (maxAge < 1) {
+                    JOptionPane.showMessageDialog(
+                        this,
+                        "Maximum age must be at least 1 month.",
+                        "Invalid Input",
+                        JOptionPane.ERROR_MESSAGE
                     );
+                    return;
                 }
             }
 
@@ -181,6 +218,9 @@ public class AdoptionPanel extends JPanel {
             );
 
             adopter.setPreferredSpecies(species);
+            adopter.setPreferredBreed((String) breedCombo.getSelectedItem());
+            adopter.setPreferredSpecialAttribute(
+                (String) specialAttributeCombo.getSelectedItem());
             adopter.setPreferredAgeMax(maxAge);
 
             boolean registered =
@@ -190,32 +230,28 @@ public class AdoptionPanel extends JPanel {
 
                 JOptionPane.showMessageDialog(
                     this,
-                    "Adopter registered successfully!"
+                    "Adopter registered successfully! ID: " + id
                 );
 
-                adopterIdField.setText("");
                 nameField.setText("");
                 emailField.setText("");
                 phoneField.setText("");
                 addressField.setText("");
-                maxAgeField.setText("Any");
                 speciesCombo.setSelectedIndex(0);
+                breedCombo.setSelectedItem("Any");
+                specialAttributeCombo.setSelectedItem("Any");
+                anyAgeCheckBox.setSelected(true);
+                maxAgeYearsSpinner.setValue(0);
+                maxAgeMonthsSpinner.setValue(0);
 
                 refreshData();
 
             } else {
                 JOptionPane.showMessageDialog(
                     this,
-                    "Registration failed. Check the adopter ID."
+                    "Registration failed."
                 );
             }
-
-        } catch (NumberFormatException ex) {
-
-            JOptionPane.showMessageDialog(
-                this,
-                "Please enter a valid maximum age or 'Any'."
-            );
 
         } catch (IllegalArgumentException ex) {
 
@@ -242,7 +278,9 @@ public class AdoptionPanel extends JPanel {
         JButton findButton = new JButton("Find Matching Animals");
         findButton.addActionListener(e -> findMatchingAnimals());
 
-        applicationIdField = new JTextField(10);
+        applicationIdField =
+                new JTextField(adoptionManager.generateNextApplicationId(), 14);
+        applicationIdField.setEditable(false);
 
         JButton submitButton = new JButton("Submit Application");
         submitButton.addActionListener(e -> submitApplication());
@@ -250,13 +288,13 @@ public class AdoptionPanel extends JPanel {
         controls.add(new JLabel("Select Adopter:"));
         controls.add(adopterCombo);
         controls.add(findButton);
-        controls.add(new JLabel("Application ID:"));
+        controls.add(new JLabel("Application ID (auto-assigned):"));
         controls.add(applicationIdField);
         controls.add(submitButton);
 
         animalModel = new DefaultTableModel(
             new String[]{
-                "Animal ID", "Name", "Species", "Age", "Breed"
+                "Animal ID", "Name", "Species", "Age", "Breed", "Special Attribute"
             }, 0
         );
 
@@ -266,7 +304,7 @@ public class AdoptionPanel extends JPanel {
         );
 
         animalTable.setAutoResizeMode(JTable.AUTO_RESIZE_ALL_COLUMNS);
-        setColumnWidths(animalTable, new int[]{80, 130, 100, 60, 130});
+        setColumnWidths(animalTable, new int[]{110, 130, 80, 85, 120, 120});
 
         panel.add(controls, BorderLayout.NORTH);
         panel.add(new JScrollPane(animalTable), BorderLayout.CENTER);
@@ -308,11 +346,12 @@ public class AdoptionPanel extends JPanel {
         for (Animal animal : matches) {
 
             animalModel.addRow(new Object[]{
-                animal.getId(),
+                animal.getFormattedId(),
                 animal.getName(),
                 getSpecies(animal),
-                animal.getAge(),
-                animal.getBreed()
+                animal.getFormattedAge(),
+                animal.getBreed(),
+                getSpecialAttribute(animal)
             });
         }
 
@@ -343,18 +382,11 @@ public class AdoptionPanel extends JPanel {
         }
 
         String applicationId =
-            applicationIdField.getText().trim();
-
-        if (applicationId.isEmpty()) {
-            JOptionPane.showMessageDialog(
-                this,
-                "Please enter an application ID."
-            );
-            return;
-        }
+            adoptionManager.generateNextApplicationId();
 
         int modelRow = animalTable.convertRowIndexToModel(row);
-        int animalId = (Integer) animalModel.getValueAt(modelRow, 0);
+        int animalId = Animal.parseFormattedId(
+            animalModel.getValueAt(modelRow, 0).toString());
 
         if (animalRegistry.findById(animalId) == null) {
             JOptionPane.showMessageDialog(
@@ -375,10 +407,10 @@ public class AdoptionPanel extends JPanel {
 
             JOptionPane.showMessageDialog(
                 this,
-                "Adoption application submitted successfully!"
+                "Adoption application submitted successfully! ID: "
+                        + applicationId
             );
 
-            applicationIdField.setText("");
             refreshData();
 
         } else {
@@ -549,8 +581,10 @@ public class AdoptionPanel extends JPanel {
                     adopter.getPhoneNumber(),
                     adopter.getAddress(),
                     adopter.getPreferredSpecies(),
+                    adopter.getPreferredBreed(),
+                    adopter.getPreferredSpecialAttribute(),
                     adopter.getPreferredAgeMax() == Integer.MAX_VALUE
-                        ? "Any" : adopter.getPreferredAgeMax()
+                        ? "Any" : Animal.formatAge(adopter.getPreferredAgeMax())
                 });
 
                 adopterCombo.addItem(new AdopterOption(adopter));
@@ -577,6 +611,10 @@ public class AdoptionPanel extends JPanel {
                 });
             }
         }
+
+        adopterIdField.setText(adoptionManager.generateNextAdopterId());
+        applicationIdField.setText(adoptionManager.generateNextApplicationId());
+        updateSpeciesDependentFields();
     }
 
     // ==========================================
@@ -607,7 +645,63 @@ public class AdoptionPanel extends JPanel {
         return "Other";
     }
 
-    /** Combo-box wrapper whose label displays an adopter's ID and name. */
+    /** Returns the species-specific special attribute label for an animal. */
+    private static String getSpecialAttribute(Animal animal) {
+
+        if (animal instanceof Dog) {
+            return ((Dog) animal).isTrained() ? "Trained" : "Untrained";
+        }
+
+        if (animal instanceof Cat) {
+            return ((Cat) animal).isIndoor() ? "Indoor" : "Outdoor";
+        }
+
+        return "Any";
+    }
+
+    /** Rebuilds the dynamic breed and special-attribute choices for the preferred species. */
+    private void updateSpeciesDependentFields() {
+
+        Object currentBreed = breedCombo.getSelectedItem();
+        Object currentSpecial = specialAttributeCombo.getSelectedItem();
+        String species = (String) speciesCombo.getSelectedItem();
+
+        DefaultComboBoxModel<String> breeds = new DefaultComboBoxModel<>();
+        breeds.addElement("Any");
+        for (String breed : animalRegistry.getRegisteredBreeds(species)) {
+            breeds.addElement(breed);
+        }
+        breedCombo.setModel(breeds);
+        if (currentBreed != null) {
+            breedCombo.setSelectedItem(currentBreed);
+        }
+        if (breedCombo.getSelectedItem() == null) {
+            breedCombo.setSelectedItem("Any");
+        }
+
+        String[] specialOptions;
+        boolean enabled;
+        if ("Dog".equals(species)) {
+            specialOptions = new String[]{"Any", "Trained", "Untrained"};
+            enabled = true;
+        } else if ("Cat".equals(species)) {
+            specialOptions = new String[]{"Any", "Indoor", "Outdoor"};
+            enabled = true;
+        } else {
+            specialOptions = new String[]{"Any"};
+            enabled = false;
+        }
+        specialAttributeCombo.setEnabled(enabled);
+        specialAttributeCombo.setModel(new DefaultComboBoxModel<>(specialOptions));
+        if (enabled && currentSpecial != null) {
+            specialAttributeCombo.setSelectedItem(currentSpecial);
+        }
+        if (specialAttributeCombo.getSelectedItem() == null || !enabled) {
+            specialAttributeCombo.setSelectedItem("Any");
+        }
+    }
+
+    /** Combo-box wrapper whose label displays an adopter's ID, name, and preferences. */
     private static class AdopterOption {
 
         private final Adopter adopter;
@@ -618,8 +712,14 @@ public class AdoptionPanel extends JPanel {
 
         @Override
         public String toString() {
+            String maxAge = adopter.getPreferredAgeMax() == Integer.MAX_VALUE
+                ? "Any" : Animal.formatAge(adopter.getPreferredAgeMax());
             return adopter.getAdopterId()
-                + " - " + adopter.getName();
+                + " - " + adopter.getName()
+                + " | " + adopter.getPreferredSpecies()
+                + " | " + adopter.getPreferredBreed()
+                + " | " + adopter.getPreferredSpecialAttribute()
+                + " | Max Age: " + maxAge;
         }
     }
 }

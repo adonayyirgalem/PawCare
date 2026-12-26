@@ -1,7 +1,10 @@
 
 package pawcare.model;
 
-/** A rescued cat; extends {@link Animal} with indoor/outdoor status and implements {@link Adoptable}. */
+/**
+ * A rescued cat; extends {@link Animal} with indoor/outdoor status and implements {@link Adoptable}.
+ * The {@code age} constructor parameter is expressed in total months.
+ */
 public class Cat extends Animal implements Adoptable {
     private boolean indoor;
     private boolean availableForAdoption;

@@ -6,18 +6,20 @@ import java.util.List;
 
 import pawcare.model.*;
 import pawcare.manager.*;
+import pawcare.db.DatabaseManager;
 
 /** Console demonstration of polymorphic animal behavior, medical records, and the adoption workflow. */
 public class PawCareDemo {
     public static void main(String[] args) {
+        DatabaseManager.initializeDatabase();
         AnimalRegistry registry = new AnimalRegistry();
         List<AdoptionApplication> applications = new ArrayList<>();
 
-        // 1. Register animals
-        Dog rex = new Dog(101, "Rex", 3, "German Shepherd", "Healthy",
+        // 1. Register animals (ages are stored in total months)
+        Dog rex = new Dog(101, "Rex", 24, "German Shepherd", "Healthy",
                 "Male", "Addis Ababa", true, true);
 
-        Cat mimi = new Cat(102, "Mimi", 2, "Persian", "Healthy",
+        Cat mimi = new Cat(102, "Mimi", 36, "Persian", "Healthy",
                 "Female", "Adama", true, true);
 
         registry.registerAnimal(rex);
@@ -57,8 +59,27 @@ public class PawCareDemo {
         Adopter selam = new Adopter("AD-1", "Selam Kebede", "selam@example.com", "0911000000", "Addis Ababa");
         Adopter dawit = new Adopter("AD-2", "Dawit Bekele", "dawit@example.com", "0922000000", "Adama");
 
+        selam.setPreferredSpecies("Dog");
+        selam.setPreferredBreed("German Shepherd");
+        selam.setPreferredSpecialAttribute("Trained");
+        selam.setPreferredAgeMax(36);
+
+        dawit.setPreferredSpecies("Cat");
+        dawit.setPreferredBreed("Persian");
+        dawit.setPreferredSpecialAttribute("Indoor");
+        dawit.setPreferredAgeMax(24);
+
         System.out.println("\n--- Adopter Details ---");
         System.out.println(selam);
+        System.out.println(dawit);
+
+        // 4b. Preference-based matching (species, breed, special attribute, max age in months)
+        AdoptionManager adoptionManager = new AdoptionManager(registry);
+        adoptionManager.registerAdopter(selam);
+        adoptionManager.registerAdopter(dawit);
+        System.out.println("\n--- Matching Animals ---");
+        System.out.println("Selam: " + adoptionManager.findMatchingAnimals(selam.getAdopterId()));
+        System.out.println("Dawit: " + adoptionManager.findMatchingAnimals(dawit.getAdopterId()));
 
         AdoptionApplication app1 = new AdoptionApplication("APP-1", selam, rex);
         AdoptionApplication app2 = new AdoptionApplication("APP-2", dawit, rex);

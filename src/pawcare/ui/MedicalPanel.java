@@ -133,7 +133,7 @@ public class MedicalPanel extends JPanel {
         }
     }
 
-    /** Updates the summary label with the selected animal's species, breed, and health status. */
+    /** Updates the summary label with the selected animal's species, breed, age, and health status. */
     private void updateAnimalSummary() {
 
         Animal selectedAnimal =
@@ -151,6 +151,7 @@ public class MedicalPanel extends JPanel {
         animalSummary.setText(
                 "Species: " + species
                 + " | Breed: " + selectedAnimal.getBreed()
+                + " | Age: " + selectedAnimal.getFormattedAge()
                 + " | Health Status: " + selectedAnimal.getHealthStatus()
         );
     }
