@@ -4,6 +4,9 @@ import java.util.ArrayList;
 
 /** Abstract base class for rescued animals; owns shared identity, health, and medical history state. */
 public abstract class Animal {
+    /** Standardized health status choices offered by the UI. */
+    public static final String[] HEALTH_STATUS_OPTIONS = {"Healthy", "Needs Attention", "Injured", "Under Treatment", "Quarantined", "Recovered"};
+
     private int id;
     private String name;
     private int age;

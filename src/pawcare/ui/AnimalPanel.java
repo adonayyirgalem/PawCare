@@ -219,7 +219,8 @@ public class AnimalPanel extends JPanel {
         JTextField nameField = new JTextField();
         JTextField ageField = new JTextField();
         JTextField breedField = new JTextField();
-        JTextField healthField = new JTextField();
+        JComboBox<String> healthBox = new JComboBox<>(Animal.HEALTH_STATUS_OPTIONS);
+        healthBox.setSelectedItem("Healthy");
         JTextField locationField = new JTextField();
 
         JComboBox<String> typeBox = new JComboBox<>(new String[] { "Dog", "Cat" });
@@ -263,7 +264,7 @@ public class AnimalPanel extends JPanel {
         form.add(genderBox);
 
         form.add(new JLabel("Health Status:"));
-        form.add(healthField);
+        form.add(healthBox);
 
         form.add(new JLabel("Rescue Location:"));
         form.add(locationField);
@@ -291,12 +292,12 @@ public class AnimalPanel extends JPanel {
             String name = nameField.getText().trim();
             int age = Integer.parseInt(ageField.getText().trim());
             String breed = breedField.getText().trim();
-            String health = healthField.getText().trim();
+            String health = (String) healthBox.getSelectedItem();
             String gender = (String) genderBox.getSelectedItem();
             String location = locationField.getText().trim();
 
             if (name.isEmpty() || breed.isEmpty()
-                    || health.isEmpty() || location.isEmpty()
+                    || health == null || health.isEmpty() || location.isEmpty()
                     || id <= 0 || age < 0) {
 
                 JOptionPane.showMessageDialog(
@@ -341,7 +342,7 @@ public class AnimalPanel extends JPanel {
                 nameField.setText("");
                 ageField.setText("");
                 breedField.setText("");
-                healthField.setText("");
+                healthBox.setSelectedItem("Healthy");
                 locationField.setText("");
                 specialBox.setSelected(false);
                 availableBox.setSelected(true);
@@ -394,10 +395,23 @@ public class AnimalPanel extends JPanel {
             return;
         }
 
-        String newHealth = JOptionPane.showInputDialog(
+        String[] options = Animal.HEALTH_STATUS_OPTIONS;
+        String initialStatus = null;
+        for (String option : options) {
+            if (option.equals(animal.getHealthStatus())) {
+                initialStatus = option;
+                break;
+            }
+        }
+
+        String newHealth = (String) JOptionPane.showInputDialog(
                 this,
-                "Enter the new health status:",
-                animal.getHealthStatus());
+                "Select the new health status:",
+                "Edit Health Status",
+                JOptionPane.QUESTION_MESSAGE,
+                null,
+                options,
+                initialStatus);
 
         if (newHealth == null) {
             return;

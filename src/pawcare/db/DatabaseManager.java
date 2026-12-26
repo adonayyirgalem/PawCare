@@ -291,18 +291,25 @@ public class DatabaseManager {
              Statement stmt = conn.createStatement();
              ResultSet rs = stmt.executeQuery(sql)) {
             while (rs.next()) {
-                Adopter adopter = new Adopter(
-                    rs.getString("adopter_id"),
-                    rs.getString("name"),
-                    rs.getString("email"),
-                    rs.getString("phone_number"),
-                    rs.getString("address")
-                );
-                String prefSpecies = rs.getString("preferred_species");
-                if (prefSpecies != null) adopter.setPreferredSpecies(prefSpecies);
-                int prefAge = rs.getInt("preferred_age_max");
-                if (!rs.wasNull() && prefAge >= 0) adopter.setPreferredAgeMax(prefAge);
-                adopters.add(adopter);
+                String adopterId = rs.getString("adopter_id");
+                try {
+                    Adopter adopter = new Adopter(
+                        adopterId,
+                        rs.getString("name"),
+                        rs.getString("email"),
+                        rs.getString("phone_number"),
+                        rs.getString("address")
+                    );
+                    String prefSpecies = rs.getString("preferred_species");
+                    if (prefSpecies != null) adopter.setPreferredSpecies(prefSpecies);
+                    int prefAge = rs.getInt("preferred_age_max");
+                    if (!rs.wasNull() && prefAge >= 0) adopter.setPreferredAgeMax(prefAge);
+                    adopters.add(adopter);
+                } catch (IllegalArgumentException e) {
+                    // Skip legacy rows with invalid phone numbers without aborting the load.
+                    System.err.println(
+                        "Skipping adopter '" + adopterId + "': " + e.getMessage());
+                }
             }
         } catch (SQLException e) {
             System.err.println("Error loading adopters: " + e.getMessage());
@@ -417,13 +424,20 @@ public class DatabaseManager {
              Statement stmt = conn.createStatement();
              ResultSet rs = stmt.executeQuery(sql)) {
             while (rs.next()) {
-                list.add(new Volunteer(
-                    rs.getString("volunteer_id"),
-                    rs.getString("name"),
-                    rs.getString("phone"),
-                    rs.getString("skills"),
-                    rs.getString("availability")
-                ));
+                String volunteerId = rs.getString("volunteer_id");
+                try {
+                    list.add(new Volunteer(
+                        volunteerId,
+                        rs.getString("name"),
+                        rs.getString("phone"),
+                        rs.getString("skills"),
+                        rs.getString("availability")
+                    ));
+                } catch (IllegalArgumentException e) {
+                    // Skip legacy rows with invalid phone numbers without aborting the load.
+                    System.err.println(
+                        "Skipping volunteer '" + volunteerId + "': " + e.getMessage());
+                }
             }
         } catch (SQLException e) {
             System.err.println("Error loading volunteers: " + e.getMessage());

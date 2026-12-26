@@ -15,9 +15,17 @@ public class Volunteer {
 
         this.volunteerId = volunteerId;
         this.name = name;
-        this.phone = phone;
+        this.phone = validatePhone(phone);
         this.skills = skills;
         this.availability = availability;
+    }
+
+    private static String validatePhone(String phone) {
+        if (phone == null || !phone.trim().matches("\\d{10}")) {
+            throw new IllegalArgumentException(
+                    "Phone number must be exactly 10 digits (e.g., 0911223344).");
+        }
+        return phone.trim();
     }
 
     public String getVolunteerId() {
@@ -30,6 +38,11 @@ public class Volunteer {
 
     public String getPhone() {
         return phone;
+    }
+
+    /** Validates and sets a 10-digit phone number. */
+    public void setPhone(String phone) {
+        this.phone = validatePhone(phone);
     }
 
     public String getSkills() {

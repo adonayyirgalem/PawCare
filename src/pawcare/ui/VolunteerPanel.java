@@ -187,13 +187,14 @@ public class VolunteerPanel extends JPanel {
         JTextField id = new JTextField();
         JTextField name = new JTextField();
         JTextField phone = new JTextField();
+        phone.setToolTipText("Enter exactly 10 digits (e.g., 0911223344)");
         JTextField skills = new JTextField();
         JTextField availability = new JTextField();
 
         Object[] fields = {
                 "Volunteer ID:", id,
                 "Name:", name,
-                "Phone:", phone,
+                "Phone (10 digits):", phone,
                 "Skills:", skills,
                 "Availability:", availability
         };
@@ -209,10 +210,21 @@ public class VolunteerPanel extends JPanel {
 
             try {
 
+                String phoneNumber = phone.getText().trim();
+                if (!phoneNumber.matches("\\d{10}")) {
+                    JOptionPane.showMessageDialog(
+                            this,
+                            "Phone number must be exactly 10 digits (e.g., 0911223344).",
+                            "Invalid Phone Number",
+                            JOptionPane.ERROR_MESSAGE
+                    );
+                    return;
+                }
+
                 Volunteer volunteer = new Volunteer(
                         id.getText().trim(),
                         name.getText().trim(),
-                        phone.getText().trim(),
+                        phoneNumber,
                         skills.getText().trim(),
                         availability.getText().trim()
                 );

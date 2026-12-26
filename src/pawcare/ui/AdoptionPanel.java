@@ -79,6 +79,7 @@ public class AdoptionPanel extends JPanel {
         nameField = new JTextField();
         emailField = new JTextField();
         phoneField = new JTextField();
+        phoneField.setToolTipText("Enter exactly 10 digits (e.g., 0911223344)");
         addressField = new JTextField();
         maxAgeField = new JTextField("Any");
 
@@ -95,7 +96,7 @@ public class AdoptionPanel extends JPanel {
         form.add(new JLabel("Email:"));
         form.add(emailField);
 
-        form.add(new JLabel("Phone Number:"));
+        form.add(new JLabel("Phone (10 digits):"));
         form.add(phoneField);
 
         form.add(new JLabel("Address:"));
@@ -141,11 +142,21 @@ public class AdoptionPanel extends JPanel {
             String species = (String) speciesCombo.getSelectedItem();
 
             if (id.isEmpty() || name.isEmpty() || email.isEmpty()
-                    || phone.isEmpty() || address.isEmpty()) {
+                    || address.isEmpty()) {
 
                 JOptionPane.showMessageDialog(
                     this,
                     "Please complete all adopter fields."
+                );
+                return;
+            }
+
+            if (!phone.matches("\\d{10}")) {
+                JOptionPane.showMessageDialog(
+                    this,
+                    "Phone number must be exactly 10 digits (e.g., 0911223344).",
+                    "Invalid Phone Number",
+                    JOptionPane.ERROR_MESSAGE
                 );
                 return;
             }

@@ -19,7 +19,7 @@ public class Adopter {
         this.adopterId = adopterId;
         this.name = name;
         this.email = email;
-        this.phoneNumber = phoneNumber;
+        this.phoneNumber = validatePhoneNumber(phoneNumber);
         this.address = address;
 
         // Default preferences
@@ -55,8 +55,17 @@ public class Adopter {
         return phoneNumber;
     }
 
+    /** Validates and sets a 10-digit phone number. */
     public void setPhoneNumber(String phoneNumber) {
-        this.phoneNumber = phoneNumber;
+        this.phoneNumber = validatePhoneNumber(phoneNumber);
+    }
+
+    private static String validatePhoneNumber(String phoneNumber) {
+        if (phoneNumber == null || !phoneNumber.trim().matches("\\d{10}")) {
+            throw new IllegalArgumentException(
+                    "Phone number must be exactly 10 digits (e.g., 0911223344).");
+        }
+        return phoneNumber.trim();
     }
 
     public String getAddress() {
